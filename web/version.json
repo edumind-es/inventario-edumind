@@ -1,38 +1,38 @@
 {
   "name": "Inventario EDUmind",
-  "version": "0.2.3",
-  "date": "2026-11-03",
+  "version": "0.2.4",
+  "date": "2026-12-01",
   "node": "v22.23.1",
   "files": [
     {
       "target": "windows-x64",
       "file": "inventario-edumind-windows-x64.zip",
-      "bytes": 48703739,
-      "sha256": "f8d65d3a4bfa7050940a855ba962bbb2c73a9ca98eebc7277cce12303bc1dd3f"
+      "bytes": 48707371,
+      "sha256": "f66fcd796a05aa405f9d2d5614af5cd2de01d0d4aa82054c82133b8c4169f505"
     },
     {
       "target": "macos-arm64",
       "file": "inventario-edumind-macos-arm64.zip",
-      "bytes": 53012056,
-      "sha256": "4dbdff5937840bfe365ccd2129bafbef6d851278b2c3e35276820b4eb54c92e1"
+      "bytes": 53015689,
+      "sha256": "92375cadc928b488e109f8a35c4afd73992d8059103d0a076f693dd19d803ec7"
     },
     {
       "target": "macos-x64",
       "file": "inventario-edumind-macos-x64.zip",
-      "bytes": 54176192,
-      "sha256": "cfa61fd36696a18d0b01ca467c2a50da6c40af44c65769fe4d89aa500727d1c2"
+      "bytes": 54179821,
+      "sha256": "67b5696d593b9a6f7983a8b0650e530bfc83c797369de3eccc43ee628b93cc7c"
     },
     {
       "target": "linux-x64",
       "file": "inventario-edumind-linux-x64.zip",
-      "bytes": 59286394,
-      "sha256": "2c79b88f566459c3c475ab700d1632bfa154a46192e6a96e3cfe9b8c40354905"
+      "bytes": 59290022,
+      "sha256": "176969962cec7f87671165e7469404ec04b491f0540bb4b131f0e8c2dc19a47d"
     },
     {
       "target": "linux-arm64",
       "file": "inventario-edumind-linux-arm64.zip",
-      "bytes": 59178274,
-      "sha256": "6a2aa563e580b04eed403c1f4f256eed30fcb48c5777b30117c86c30365fae40"
+      "bytes": 59181906,
+      "sha256": "b50d490f4b23113874ce486835e05a90a75d867ac6edd7789ecfe8edf496cd6b"
     }
   ]
 }

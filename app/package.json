@@ -1,6 +1,6 @@
 {
   "name": "inventario-edumind",
-  "version": "0.2.3",
+  "version": "0.2.4",
   "description": "Inventario local-first de recursos digitales para centros educativos",
   "type": "module",
   "private": true,

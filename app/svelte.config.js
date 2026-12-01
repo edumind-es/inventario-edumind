@@ -51,7 +51,23 @@ function pwa() {
 				// Sin hooks de servidor: no hay sesión ni base de datos SQLite.
 				hooks: { server: 'src/hooks.pwa.server' }
 			},
-			serviceWorker: { register: true }
+			serviceWorker: { register: true },
+			// Política de contenido en una etiqueta <meta> de index.html: SvelteKit
+			// añade el hash de su script de arranque. Nginx no envía otra CSP.
+			csp: {
+				mode: 'hash',
+				directives: {
+					'default-src': ['self'],
+					'script-src': ['self'],
+					// Hay estilos en atributos (colores de categoría).
+					'style-src': ['self', 'unsafe-inline'],
+					'img-src': ['self', 'data:', 'blob:'],
+					'connect-src': ['self'],
+					'worker-src': ['self'],
+					'object-src': ['none'],
+					'base-uri': ['self']
+				}
+			}
 		}
 	};
 }

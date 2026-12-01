@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { Category, Device } from '$lib/types';
+	import SerialScanner from './SerialScanner.svelte';
 
 	let {
 		categories,
@@ -18,6 +19,9 @@
 	// Valor del campo: lo que envió el formulario (si falló), si no el equipo, si no el alternativo.
 	const v = (k: string, alt = ''): string =>
 		values?.[k] ?? (device?.[k as keyof Device] != null ? String(device[k as keyof Device]) : alt);
+
+	// El nº de serie es estado propio para que el escáner pueda rellenarlo.
+	let serial = $state(v('serial'));
 </script>
 
 <form method="POST" class="card space-y-5 p-6">
@@ -64,8 +68,14 @@
 		</div>
 		<div>
 			<label class="label" for="serial">Nº de serie</label>
-			<input class="input" id="serial" name="serial" value={v('serial')} />
+			<input class="input font-mono" id="serial" name="serial" bind:value={serial} />
 		</div>
+	</div>
+
+	<!-- Lectura del número de serie con la cámara (código de barras de la pegatina) -->
+	<div class="flex flex-wrap items-center gap-x-3">
+		<SerialScanner onpick={(code) => (serial = code)} />
+		<p class="text-xs text-slate-500">Lee con la cámara el código de barras del nº de serie y lo copia al campo.</p>
 	</div>
 
 	<div class="grid gap-5 sm:grid-cols-2">

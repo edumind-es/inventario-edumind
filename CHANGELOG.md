@@ -3,6 +3,14 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.1.0/). Las versiones
 se refieren a los paquetes publicados en GitHub Releases.
 
+## [0.2.4] — 2026-12-01
+- Formulario de equipo (alta y edición): botón «Escanear» junto al campo *Nº de serie*. Abre
+  la cámara, lee los códigos de barras de la pegatina del fabricante y lista los que
+  encuentra; al pulsar uno se copia al campo. Se ignora la etiqueta QR propia del
+  inventario. No se guarda nada hasta pulsar «Guardar» y el campo sigue editable a mano.
+- La cámara necesita `localhost` o HTTPS (modo red), igual que la pantalla *Escanear*.
+- Sin cambios de esquema: se actualiza sustituyendo la carpeta de la app.
+
 ## [0.2.3] — 2026-11-03
 - Pantalla de acceso: muestra el nombre del centro y el correo de administración
   parcialmente oculto (`l…a@live.com`) para saber con qué cuenta entrar.

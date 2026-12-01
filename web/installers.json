@@ -1,18 +1,18 @@
 {
   "name": "Inventario EDUmind",
-  "version": "0.2.3",
+  "version": "0.2.4",
   "files": [
     {
       "target": "linux-amd64",
-      "file": "inventario-edumind_0.2.3_amd64.deb",
-      "bytes": 38690268,
-      "sha256": "0f519832755caa831e91d875ada3f4336be7f1573b7d1040b13ac81dc164dd6a"
+      "file": "inventario-edumind_0.2.4_amd64.deb",
+      "bytes": 38694260,
+      "sha256": "a70602d748115bf1bcbd917b4981d41bddc7b3c5c97e242a7bf399e848ad5733"
     },
     {
       "target": "linux-arm64",
-      "file": "inventario-edumind_0.2.3_arm64.deb",
-      "bytes": 38773748,
-      "sha256": "bafd1e85780e13ecf78b1d64ac4102c505ce0546a62b94afeb9110b8e8b895fb"
+      "file": "inventario-edumind_0.2.4_arm64.deb",
+      "bytes": 38770174,
+      "sha256": "3d9c22ce1ced0124305f7fa9ce0baba03867f95ed8b0a90cb0c55b822316f710"
     }
   ]
 }

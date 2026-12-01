@@ -100,3 +100,17 @@ D5) y desaparece la barrera técnica para un docente. Desde la WiFi del centro e
 aparece y la ruta responde 403. El código se guarda hasheado (scrypt), caduca a los 10
 minutos, se anula a los 5 intentos y se destruye al usarse; al restablecer se cierran las
 sesiones abiertas de esa cuenta.
+
+## D15. Edición PWA sin servidor, junto a la edición con servidor (2026-12-01)
+Los equipos Abalar no dejan instalar ni ejecutar paquetes, así que se añade una segunda
+edición de la misma app: web estática instalable que funciona sin conexión, con los datos
+en IndexedDB del navegador (modelo de EDUmind MiClase). **Cómo:** `EDUMIND_TARGET=pwa`
+cambia en `svelte.config.js` el adaptador (`adapter-static`), las rutas (`src/routes-pwa`)
+y el service worker (`src/service-worker-pwa.ts`); `src/lib` (componentes, tipos, QR) se
+comparte y `src/lib/local/` sustituye a `src/lib/server/`. **Por qué así:** una sola base
+de código y las mismas pantallas, sin tocar la edición con servidor, que sigue siendo la
+indicada cuando varios dispositivos comparten inventario. **Consecuencias asumidas:** el
+inventario de la PWA es de un navegador en un equipo, sin usuarios ni roles; si se borran
+los datos del navegador se pierde, por eso la copia de seguridad a archivo JSON forma
+parte de la fase 1. IndexedDB nativo, sin Dexie: los datos son pocos y se evita una
+dependencia. Fases siguientes: préstamos y actas, etiquetas PDF y CSV, sincronización.

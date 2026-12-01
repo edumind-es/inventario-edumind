@@ -1,6 +1,8 @@
 node_modules/
 .svelte-kit/
 build/
+build-pwa/
+.svelte-kit-pwa/
 dist/
 runtime/
 data/

@@ -3,6 +3,19 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.1.0/). Las versiones
 se refieren a los paquetes publicados en GitHub Releases.
 
+## [Sin publicar] — edición PWA sin servidor, fase 1 (2026-12-01)
+Segunda edición de la app para equipos donde no se puede instalar nada (Abalar): web
+estática instalable que funciona sin conexión, con los datos en el navegador (DECISIONES.md, D15).
+- `npm run build:pwa` genera `app/build-pwa/` (unos 2 MB); `npm run dev:pwa` para desarrollo.
+- Incluye: panel, equipos (alta, edición, baja, búsqueda y filtros), categorías, nombre del
+  centro, escaneo por cámara, lector USB o código manual, escaneo del nº de serie y código QR
+  de cada equipo (mismo formato que la edición con servidor).
+- Copia de seguridad: descarga y restauración de todo el inventario en un archivo JSON.
+- Sin préstamos, actas, etiquetas PDF, importación CSV ni usuarios: llegan en fases posteriores.
+- La edición con servidor no cambia de comportamiento. `manifest.webmanifest` pasa a usar
+  rutas relativas para servir a las dos ediciones.
+- Dependencia de desarrollo nueva: `@sveltejs/adapter-static`.
+
 ## [0.2.4] — 2026-12-01
 - Formulario de equipo (alta y edición): botón «Escanear» junto al campo *Nº de serie*. Abre
   la cámara, lee los códigos de barras de la pegatina del fabricante y lista los que

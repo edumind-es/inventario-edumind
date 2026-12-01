@@ -10,17 +10,8 @@ import type { Role } from '$lib/roles';
 import type { Category, Device, DeviceStatus, DeviceView, LoanFull, LoanRow, UserRow } from '$lib/types';
 export type { Category, Device, DeviceStatus, DeviceView, LoanFull, LoanRow, UserRow } from '$lib/types';
 
-export type DeviceInput = {
-	category_id: number | null;
-	code: string;
-	name: string | null;
-	brand: string | null;
-	model: string | null;
-	serial: string | null;
-	location: string | null;
-	status: DeviceStatus;
-	notes: string | null;
-};
+import { readDeviceForm, type DeviceInput } from '$lib/device-input';
+export { readDeviceForm, type DeviceInput };
 
 export type UserInput = {
 	name: string;
@@ -122,28 +113,6 @@ export function nextDeviceCode(categoryCode: string): string {
 		if (m) max = Math.max(max, parseInt(m[1], 10));
 	}
 	return `${prefix}-${String(max + 1).padStart(4, '0')}`;
-}
-
-export function readDeviceForm(form: FormData): DeviceInput {
-	const str = (k: string) => {
-		const v = String(form.get(k) ?? '').trim();
-		return v || null;
-	};
-	const catRaw = String(form.get('category_id') ?? '').trim();
-	const status = String(form.get('status') ?? 'disponible').trim();
-	return {
-		category_id: catRaw ? Number(catRaw) : null,
-		code: String(form.get('code') ?? '').trim().toUpperCase(),
-		name: str('name'),
-		brand: str('brand'),
-		model: str('model'),
-		serial: str('serial'),
-		location: str('location'),
-		status: (['disponible', 'mantenimiento', 'baja'].includes(status)
-			? status
-			: 'disponible') as DeviceStatus,
-		notes: str('notes')
-	};
 }
 
 export function createDevice(input: DeviceInput): { id?: number; error?: string } {

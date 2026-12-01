@@ -10,6 +10,9 @@
     "dev": "vite dev",
     "build": "vite build",
     "preview": "vite preview",
+    "dev:pwa": "EDUMIND_TARGET=pwa vite dev",
+    "build:pwa": "svelte-kit sync && EDUMIND_TARGET=pwa vite build",
+    "preview:pwa": "EDUMIND_TARGET=pwa vite preview",
     "start": "node --experimental-sqlite scripts/server.mjs",
     "admin": "node --experimental-sqlite scripts/admin.mjs",
     "package": "node scripts/package.mjs",
@@ -17,6 +20,7 @@
   },
   "devDependencies": {
     "@sveltejs/adapter-node": "^5.2.12",
+    "@sveltejs/adapter-static": "^3.0.11",
     "@sveltejs/kit": "^2.20.0",
     "@sveltejs/vite-plugin-svelte": "^5.0.3",
     "@tailwindcss/vite": "^4.0.0",

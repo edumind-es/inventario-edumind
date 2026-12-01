@@ -42,6 +42,21 @@ npm run start        # node --experimental-sqlite scripts/server.mjs
 `scripts/run.mjs` es el supervisor que usan los lanzadores con icono: reinicia el servidor
 cuando se cambia de modo desde *Sistema* (código de salida 75) y lo apaga con 0.
 
+## Edición PWA (sin servidor, offline)
+
+Para equipos donde no se puede instalar nada. Los datos se guardan en el navegador
+(IndexedDB) y la app funciona sin conexión tras la primera visita. Ver DECISIONES.md, D15.
+
+```bash
+npm run dev:pwa     # desarrollo
+npm run build:pwa   # genera build-pwa/ (web estática)
+```
+
+`build-pwa/` se publica tal cual en cualquier servidor web con HTTPS, sirviendo
+`index.html` para las direcciones que no existan como archivo. Si va en una subcarpeta,
+compilar con `EDUMIND_BASE=/subcarpeta`. Las pantallas están en `src/routes-pwa/` y los
+datos en `src/lib/local/`.
+
 ## Empaquetar (ZIP portables y .deb)
 
 ```bash

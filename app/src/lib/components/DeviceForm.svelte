@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { Category, Device } from '$lib/types';
+	import { base } from '$app/paths';
 	import SerialScanner from './SerialScanner.svelte';
 
 	let {
@@ -7,13 +8,16 @@
 		device = null,
 		values = null,
 		error = null,
-		submitLabel = 'Guardar'
+		submitLabel = 'Guardar',
+		onsave = null
 	}: {
 		categories: Category[];
 		device?: Device | null;
 		values?: Record<string, string> | null;
 		error?: string | null;
 		submitLabel?: string;
+		/** Edición PWA: recibe el formulario en vez de enviarlo al servidor. */
+		onsave?: ((form: FormData) => void) | null;
 	} = $props();
 
 	// Valor del campo: lo que envió el formulario (si falló), si no el equipo, si no el alternativo.
@@ -22,9 +26,15 @@
 
 	// El nº de serie es estado propio para que el escáner pueda rellenarlo.
 	let serial = $state(v('serial'));
+
+	function onsubmit(e: SubmitEvent) {
+		if (!onsave) return; // edición con servidor: envío normal
+		e.preventDefault();
+		onsave(new FormData(e.currentTarget as HTMLFormElement));
+	}
 </script>
 
-<form method="POST" class="card space-y-5 p-6">
+<form method="POST" class="card space-y-5 p-6" {onsubmit}>
 	{#if error}
 		<p class="rounded-lg bg-red-50 px-3 py-2 text-sm font-medium text-red-700" role="alert">{error}</p>
 	{/if}
@@ -103,6 +113,6 @@
 
 	<div class="flex gap-2">
 		<button class="btn-primary" type="submit">{submitLabel}</button>
-		<a class="btn-secondary" href="/devices">Cancelar</a>
+		<a class="btn-secondary" href="{base}/devices">Cancelar</a>
 	</div>
 </form>

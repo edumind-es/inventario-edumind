@@ -85,7 +85,7 @@
 	<!-- Lectura del número de serie con la cámara (código de barras de la pegatina) -->
 	<div class="flex flex-wrap items-center gap-x-3">
 		<SerialScanner onpick={(code) => (serial = code)} />
-		<p class="text-xs text-slate-500">Lee con la cámara el código de barras del nº de serie y lo copia al campo.</p>
+		<p class="text-xs text-slate-500">Lee el código de barras, QR o DataMatrix de la pegatina y copia el nº de serie al campo.</p>
 	</div>
 
 	<div class="grid gap-5 sm:grid-cols-2">

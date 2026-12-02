@@ -15,6 +15,11 @@ estática instalable que funciona sin conexión, con los datos en el navegador (
 - La edición con servidor no cambia de comportamiento. `manifest.webmanifest` pasa a usar
   rutas relativas para servir a las dos ediciones.
 - Dependencia de desarrollo nueva: `@sveltejs/adapter-static`.
+- Publicada en `https://inventario.edumind.es` (`app/packaging/pwa/`: bloque de Nginx,
+  cabeceras, `desplegar-pwa.sh` y `activar-nginx.sh`).
+- Escáner del nº de serie (las dos ediciones): cámara a 1920×1080 con lectura exhaustiva
+  para QR y DataMatrix pequeños, botón «Desde foto» y separación de los datos que un mismo
+  código trae juntos (serie, referencia, URL), destacando los que parecen número de serie.
 
 ## [0.2.4] — 2026-12-01
 - Formulario de equipo (alta y edición): botón «Escanear» junto al campo *Nº de serie*. Abre

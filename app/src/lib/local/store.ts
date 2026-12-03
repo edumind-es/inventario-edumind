@@ -12,6 +12,37 @@ export type Result = { error?: string };
 export type CategoryCount = Category & { device_count: number };
 export type DeviceFilters = { search?: string; status?: string; categoryId?: number };
 
+/**
+ * Asignación habitual de un equipo (no es un préstamo): a un docente o a un
+ * aula, nunca a los dos. En formularios viaja como «u:3», «s:2» o vacío.
+ */
+type Assignment = { assigned_user_id: number | null; assigned_space_id: number | null };
+type DeviceRow = Device & Partial<Assignment>;
+export type LocalDeviceView = DeviceView & Assignment & { assigned: string; assigned_label: string | null };
+
+export type Space = {
+	id: number;
+	name: string;
+	/** Docente responsable (coordinación del espacio, equipo, dirección…). */
+	responsible_user_id: number | null;
+	/** En calidad de qué responde: «Coordinación TIC», «Tutoría de 3.º A»… */
+	responsible_role: string;
+	notes: string | null;
+	created_at: string;
+};
+export type SpaceView = Space & { responsible_name: string | null; device_count: number };
+export type Assignee = { value: string; label: string; group: string };
+
+type PersonRow = { id: number; name: string; active: boolean };
+
+function parseAssigned(value: string | null | undefined): Assignment {
+	const m = /^([us]):(\d+)$/.exec(value ?? '');
+	return {
+		assigned_user_id: m?.[1] === 'u' ? Number(m[2]) : null,
+		assigned_space_id: m?.[1] === 's' ? Number(m[2]) : null
+	};
+}
+
 type SettingRow = { key: string; value: string };
 
 const mismoCodigo = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
@@ -61,10 +92,16 @@ export async function deleteCategory(id: number): Promise<Result> {
 }
 
 /* -------------------------------- Equipos -------------------------------- */
-function toView(d: Device, categories: Category[]): DeviceView {
+function toView(d: DeviceRow, categories: Category[], people: PersonRow[], spaces: Space[]): LocalDeviceView {
 	const c = categories.find((x) => x.id === d.category_id);
+	const persona = people.find((u) => u.id === d.assigned_user_id);
+	const aula = spaces.find((s) => s.id === d.assigned_space_id);
 	return {
 		...d,
+		assigned_user_id: persona ? persona.id : null,
+		assigned_space_id: !persona && aula ? aula.id : null,
+		assigned: persona ? `u:${persona.id}` : aula ? `s:${aula.id}` : '',
+		assigned_label: persona ? persona.name : aula ? `Aula: ${aula.name}` : null,
 		category_name: c?.name ?? null,
 		category_code: c?.code ?? null,
 		category_color: c?.color ?? null,
@@ -75,17 +112,22 @@ function toView(d: Device, categories: Category[]): DeviceView {
 	};
 }
 
-async function allViews(): Promise<DeviceView[]> {
-	const [devices, categories] = await transaction(['devices', 'categories'], 'readonly', (tx) =>
-		Promise.all([
-			wait<Device[]>(tx.objectStore('devices').getAll()),
-			wait<Category[]>(tx.objectStore('categories').getAll())
-		])
+async function allViews(): Promise<LocalDeviceView[]> {
+	const [devices, categories, people, spaces] = await transaction(
+		['devices', 'categories', 'users', 'spaces'],
+		'readonly',
+		(tx) =>
+			Promise.all([
+				wait<DeviceRow[]>(tx.objectStore('devices').getAll()),
+				wait<Category[]>(tx.objectStore('categories').getAll()),
+				wait<PersonRow[]>(tx.objectStore('users').getAll()),
+				wait<Space[]>(tx.objectStore('spaces').getAll())
+			])
 	);
-	return devices.map((d) => toView(d, categories));
+	return devices.map((d) => toView(d, categories, people, spaces));
 }
 
-export async function listDevices(filters: DeviceFilters = {}): Promise<DeviceView[]> {
+export async function listDevices(filters: DeviceFilters = {}): Promise<LocalDeviceView[]> {
 	const q = filters.search?.trim().toLowerCase();
 	return (await allViews())
 		.filter((d) => {
@@ -97,11 +139,11 @@ export async function listDevices(filters: DeviceFilters = {}): Promise<DeviceVi
 		.sort((a, b) => a.code.localeCompare(b.code));
 }
 
-export async function getDeviceView(id: number): Promise<DeviceView | null> {
+export async function getDeviceView(id: number): Promise<LocalDeviceView | null> {
 	return (await allViews()).find((d) => d.id === id) ?? null;
 }
 
-export async function getDeviceByCode(code: string): Promise<DeviceView | null> {
+export async function getDeviceByCode(code: string): Promise<LocalDeviceView | null> {
 	return (await allViews()).find((d) => mismoCodigo(d.code, code)) ?? null;
 }
 
@@ -117,7 +159,7 @@ function nextDeviceCode(categoryCode: string, devices: Device[]): string {
 	return `${prefix}-${String(max + 1).padStart(4, '0')}`;
 }
 
-export async function createDevice(input: DeviceInput): Promise<Result & { id?: number }> {
+export async function createDevice(input: DeviceInput, assigned = ''): Promise<Result & { id?: number }> {
 	if (!input.category_id) return { error: 'Selecciona una categoría.' };
 	return transaction(['devices', 'categories'], 'readwrite', async (tx) => {
 		const store = tx.objectStore('devices');
@@ -130,12 +172,14 @@ export async function createDevice(input: DeviceInput): Promise<Result & { id?: 
 		}
 		if (devices.some((d) => mismoCodigo(d.code, code))) return { error: `Ya existe un equipo con el código ${code}.` };
 		const fecha = now();
-		const id = await wait(store.add({ ...input, code, created_at: fecha, updated_at: fecha }));
+		const id = await wait(
+			store.add({ ...input, ...parseAssigned(assigned), code, created_at: fecha, updated_at: fecha })
+		);
 		return { id: Number(id) };
 	});
 }
 
-export async function updateDevice(id: number, input: DeviceInput): Promise<Result> {
+export async function updateDevice(id: number, input: DeviceInput, assigned = ''): Promise<Result> {
 	if (!input.code) return { error: 'El código es obligatorio.' };
 	return transaction(['devices'], 'readwrite', async (tx) => {
 		const store = tx.objectStore('devices');
@@ -147,7 +191,7 @@ export async function updateDevice(id: number, input: DeviceInput): Promise<Resu
 		}
 		// «Prestado» solo lo cambia el flujo de préstamos.
 		const status: DeviceStatus = current.status === 'prestado' ? 'prestado' : input.status;
-		await wait(store.put({ ...current, ...input, status, updated_at: now() }));
+		await wait(store.put({ ...current, ...input, ...parseAssigned(assigned), status, updated_at: now() }));
 		return {};
 	});
 }
@@ -167,6 +211,97 @@ export async function deviceCounts() {
 	};
 }
 
+/* --------------------------------- Aulas --------------------------------- */
+export async function listSpaces(): Promise<SpaceView[]> {
+	const [spaces, people, devices] = await transaction(['spaces', 'users', 'devices'], 'readonly', (tx) =>
+		Promise.all([
+			wait<Space[]>(tx.objectStore('spaces').getAll()),
+			wait<PersonRow[]>(tx.objectStore('users').getAll()),
+			wait<DeviceRow[]>(tx.objectStore('devices').getAll())
+		])
+	);
+	return spaces
+		.map((s) => ({
+			...s,
+			responsible_name: people.find((u) => u.id === s.responsible_user_id)?.name ?? null,
+			device_count: devices.filter((d) => d.assigned_space_id === s.id).length
+		}))
+		.sort((a, b) => a.name.localeCompare(b.name, 'es'));
+}
+
+export async function saveSpace(input: {
+	id?: number;
+	name: string;
+	responsible_user_id: number | null;
+	responsible_role: string;
+	notes: string;
+}): Promise<Result> {
+	const name = input.name.trim();
+	if (!name) return { error: 'Escribe el nombre del aula o espacio.' };
+	return transaction(['spaces'], 'readwrite', async (tx) => {
+		const store = tx.objectStore('spaces');
+		const all = await wait<Space[]>(store.getAll());
+		if (all.some((s) => s.id !== input.id && s.name.toLowerCase() === name.toLowerCase())) {
+			return { error: `Ya existe un espacio llamado «${name}».` };
+		}
+		const datos = {
+			name,
+			responsible_user_id: input.responsible_user_id,
+			responsible_role: input.responsible_role.trim(),
+			notes: input.notes.trim() || null
+		};
+		if (input.id) {
+			const actual = all.find((s) => s.id === input.id);
+			if (!actual) return { error: 'Espacio no encontrado.' };
+			await wait(store.put({ ...actual, ...datos }));
+		} else {
+			await wait(store.add({ ...datos, created_at: now() }));
+		}
+		return {};
+	});
+}
+
+/** Elimina el aula; sus equipos no se borran, quedan sin asignar. */
+export async function deleteSpace(id: number): Promise<void> {
+	await transaction(['spaces', 'devices'], 'readwrite', async (tx) => {
+		const devices = tx.objectStore('devices');
+		for (const d of await wait<DeviceRow[]>(devices.getAll())) {
+			if (d.assigned_space_id === id) await wait(devices.put({ ...d, assigned_space_id: null }));
+		}
+		await wait(tx.objectStore('spaces').delete(id));
+	});
+}
+
+/** Docentes activos y aulas, para el desplegable «Asignado a» del equipo. */
+export async function listAssignees(): Promise<Assignee[]> {
+	const [people, spaces] = await transaction(['users', 'spaces'], 'readonly', (tx) =>
+		Promise.all([
+			wait<PersonRow[]>(tx.objectStore('users').getAll()),
+			wait<Space[]>(tx.objectStore('spaces').getAll())
+		])
+	);
+	const porNombre = <T extends { name: string }>(a: T, b: T) => a.name.localeCompare(b.name, 'es');
+	return [
+		...spaces.sort(porNombre).map((s) => ({ value: `s:${s.id}`, label: s.name, group: 'Aulas y espacios' })),
+		...people
+			.filter((u) => u.active)
+			.sort(porNombre)
+			.map((u) => ({ value: `u:${u.id}`, label: u.name, group: 'Personas' }))
+	];
+}
+
+/** Lo que tiene a su cargo una persona: equipos a su nombre y aulas de las que responde. */
+export async function devicesInCharge(userId: number) {
+	const [devices, spaces] = await Promise.all([allViews(), listSpaces()]);
+	const porCodigo = (a: LocalDeviceView, b: LocalDeviceView) => a.code.localeCompare(b.code);
+	return {
+		own: devices.filter((d) => d.assigned_user_id === userId).sort(porCodigo),
+		spaces: spaces
+			.filter((s) => s.responsible_user_id === userId)
+			.map((s) => ({ space: s, devices: devices.filter((d) => d.assigned_space_id === s.id).sort(porCodigo) }))
+	};
+}
+
 /* -------------------------------- Ajustes -------------------------------- */
 export async function getSetting(key: string, fallback = ''): Promise<string> {
 	const row = await transaction(['settings'], 'readonly', (tx) =>
@@ -183,7 +318,8 @@ export async function setSetting(key: string, value: string): Promise<void> {
 const BACKUP_APP = 'inventario-edumind-pwa';
 // Formato 1: categorías, equipos y ajustes. Formato 2: además, usuarios
 // (con sus claves ya cifradas; la copia no contiene contraseñas ni tarjetas).
-const BACKUP_FORMAT = 2;
+// Formato 3: además, aulas.
+const BACKUP_FORMAT = 3;
 
 export type Backup = {
 	app: typeof BACKUP_APP;
@@ -194,6 +330,8 @@ export type Backup = {
 	settings: unknown[];
 	/** Ausente en copias de formato 1: al restaurarlas se conservan los usuarios actuales. */
 	users?: unknown[];
+	/** Ausente en copias anteriores al formato 3: al restaurarlas se conservan las aulas actuales. */
+	spaces?: unknown[];
 };
 
 /** Todo el inventario en un objeto que se guarda como archivo JSON. */
@@ -207,7 +345,8 @@ export async function exportBackup(): Promise<Backup> {
 		categories: await wait(tx.objectStore('categories').getAll()),
 		devices: await wait(tx.objectStore('devices').getAll()),
 		settings: await wait(tx.objectStore('settings').getAll()),
-		users: await wait(tx.objectStore('users').getAll())
+		users: await wait(tx.objectStore('users').getAll()),
+		spaces: await wait(tx.objectStore('spaces').getAll())
 	}));
 }
 
@@ -235,6 +374,9 @@ export function checkBackup(data: unknown): { backup?: Backup; error?: string } 
 		if (!usuarios.some((u) => u.role === 'admin' && u.active === true)) {
 			return { error: 'La copia no contiene ninguna cuenta de administración activa. No se restaura.' };
 		}
+	}
+	if (b.spaces !== undefined && (!Array.isArray(b.spaces) || !conId(b.spaces))) {
+		return { error: 'La copia está incompleta o dañada.' };
 	}
 	return { backup: b as Backup };
 }

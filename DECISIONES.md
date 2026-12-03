@@ -129,3 +129,22 @@ hace qué, pero quien tenga el dispositivo y conocimientos técnicos puede leer 
 Siempre debe quedar una cuenta de administración activa (no se puede degradar, desactivar,
 eliminar ni restaurar una copia sin ella). No hay recuperación de contraseña: si se
 pierde la única de administración, la salida es restaurar una copia anterior.
+
+## D17. Aulas con responsable, asignación de equipos y texto de la etiqueta (2026-12-03)
+**Aulas.** Almacén `spaces` (IndexedDB v3): cada aula o espacio tiene un responsable
+(un usuario) y «en calidad de qué» responde (tutoría, coordinación, dirección). Un equipo
+puede estar asignado de forma habitual a una persona o a un aula, nunca a ambas
+(`assigned_user_id` / `assigned_space_id`). **No es un préstamo:** la cesión con documento
+firmado irá aparte. Al eliminar un aula o una persona, sus equipos no se borran: quedan
+sin asignar. En el portal de cesión cada docente ve los equipos a su nombre y los de las
+aulas de las que responde.
+
+**Texto de la etiqueta.** Probado con la foto real de un HP EliteBook 650 G9: su
+DataMatrix es un grabado láser gris sobre plata que ZXing no lee ni recortado y ampliado,
+y el reconocimiento de texto (Tesseract) sobre esa foto acertó el número de serie en 1 de
+15 preparados y en el resto confundió caracteres. **Decisión:** no incluir OCR en la app
+(un número de serie mal leído sin aviso es peor que teclearlo, y supondría unos 10 MB más).
+En su lugar, el formulario acepta el texto de la etiqueta («SN# …», «ProdID …», «HP
+EliteBook …»), que el propio dispositivo captura con «Escanear texto» (iPad, iPhone y
+muchos Android) o que se escribe o pega, y `src/lib/label-parse.ts` rellena serie, marca,
+modelo y referencia. La persona lo revisa antes de guardar.

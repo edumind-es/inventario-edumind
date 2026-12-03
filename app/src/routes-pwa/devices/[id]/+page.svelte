@@ -8,14 +8,13 @@
 	import { auth } from '$lib/local/auth.svelte';
 	import { formatDate } from '$lib/format';
 	import { buildQrPayload } from '$lib/qr';
-	import { deleteDevice, getDeviceView } from '$lib/local/store';
-	import type { DeviceView } from '$lib/types';
+	import { deleteDevice, getDeviceView, type LocalDeviceView } from '$lib/local/store';
 
 	const id = Number(page.params.id);
 	// En el portal de cesión la ficha es solo de consulta.
 	const isAdmin = $derived(auth.user?.role === 'admin' && auth.portal === 'admin');
 
-	let d = $state<DeviceView | null>(null);
+	let d = $state<LocalDeviceView | null>(null);
 	let loaded = $state(false);
 	let qrSvg = $state('');
 	let confirmDelete = $state(false);
@@ -81,6 +80,10 @@
 				<div>
 					<dt class="text-xs font-medium uppercase text-slate-400">Ubicación</dt>
 					<dd class="text-slate-800">{d.location || '—'}</dd>
+				</div>
+				<div class="sm:col-span-2">
+					<dt class="text-xs font-medium uppercase text-slate-400">Asignado a</dt>
+					<dd class="text-slate-800">{d.assigned_label || 'Nadie (equipo de uso común)'}</dd>
 				</div>
 				<div>
 					<dt class="text-xs font-medium uppercase text-slate-400">Marca</dt>

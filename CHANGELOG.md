@@ -21,6 +21,16 @@ estática instalable que funciona sin conexión, con los datos en el navegador (
   para QR y DataMatrix pequeños, botón «Desde foto» y separación de los datos que un mismo
   código trae juntos (serie, referencia, URL), destacando los que parecen número de serie.
 
+## [Sin publicar] — PWA: aulas, asignaciones y texto de la etiqueta (2026-12-03)
+Ver DECISIONES.md, D17.
+- Pantalla *Aulas*: espacios del centro con su responsable y en calidad de qué responde.
+- Equipos: campo «Asignado a» (una persona o un aula), columna y filtro en el listado.
+- Portal de cesión: cada docente ve los equipos a su nombre y los de sus aulas.
+- Formulario de equipo (las dos ediciones): recuadro «Texto de la etiqueta» que rellena nº
+  de serie, marca, modelo y referencia a partir de líneas como «SN# 5CD2280NB4», «ProdID
+  6Q8B3ES#ABE», «HP EliteBook 650 G9». Pensado para grabados que la cámara no lee como código.
+- La copia de seguridad incluye las aulas (formato 3) y sigue leyendo los formatos 1 y 2.
+
 ## [Sin publicar] — PWA: acceso por perfil (2026-12-02)
 Dos portales en el mismo dispositivo: *Cesión de equipos* y *Administración* (DECISIONES.md, D16).
 - Alta inicial de la cuenta de administración. Los equipos ya dados de alta se conservan.

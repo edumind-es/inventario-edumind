@@ -2,8 +2,8 @@
 	import { page } from '$app/state';
 	import { base } from '$app/paths';
 	import StatusBadge, { DEVICE_STATUS_LABEL } from '$lib/components/StatusBadge.svelte';
-	import { listCategories, listDevices } from '$lib/local/store';
-	import type { Category, DeviceStatus, DeviceView } from '$lib/types';
+	import { listAssignees, listCategories, listDevices, type Assignee, type LocalDeviceView } from '$lib/local/store';
+	import type { Category, DeviceStatus } from '$lib/types';
 
 	// «Prestado» llega con los préstamos (fase 2).
 	const statuses: DeviceStatus[] = ['disponible', 'mantenimiento', 'baja'];
@@ -12,11 +12,14 @@
 	const filters = $derived({
 		search: page.url.searchParams.get('q')?.trim() ?? '',
 		status: page.url.searchParams.get('status') ?? '',
-		categoryId: page.url.searchParams.get('cat') ?? ''
+		categoryId: page.url.searchParams.get('cat') ?? '',
+		assigned: page.url.searchParams.get('assigned') ?? ''
 	});
 
-	let devices = $state<DeviceView[] | null>(null);
+	let devices = $state<LocalDeviceView[] | null>(null);
 	let categories = $state<Category[]>([]);
+	let assignees = $state<Assignee[]>([]);
+	const grupos = $derived([...new Set(assignees.map((a) => a.group))]);
 
 	$effect(() => {
 		const f = filters;
@@ -24,10 +27,14 @@
 			search: f.search || undefined,
 			status: f.status || undefined,
 			categoryId: f.categoryId ? Number(f.categoryId) : undefined
-		}).then((rows) => (devices = rows));
+		}).then((rows) => {
+			// «Asignado a»: una persona o aula concreta, o «ninguno» para los de uso común.
+			devices = !f.assigned ? rows : rows.filter((d) => (f.assigned === 'ninguno' ? !d.assigned : d.assigned === f.assigned));
+		});
 	});
 	$effect(() => {
 		listCategories().then((rows) => (categories = rows));
+		listAssignees().then((rows) => (assignees = rows));
 	});
 </script>
 
@@ -72,6 +79,20 @@
 			{/each}
 		</select>
 	</div>
+	<div>
+		<label class="label" for="assigned">Asignado a</label>
+		<select class="input" id="assigned" name="assigned" value={filters.assigned}>
+			<option value="">Todos</option>
+			<option value="ninguno">Nadie (uso común)</option>
+			{#each grupos as g (g)}
+				<optgroup label={g}>
+					{#each assignees.filter((a) => a.group === g) as a (a.value)}
+						<option value={a.value}>{a.label}</option>
+					{/each}
+				</optgroup>
+			{/each}
+		</select>
+	</div>
 	<div class="flex gap-2">
 		<button class="btn-primary" type="submit">Filtrar</button>
 		<a class="btn-secondary" href="{base}/devices">Limpiar</a>
@@ -95,7 +116,7 @@
 						<th class="px-4 py-3 font-semibold">Equipo</th>
 						<th class="px-4 py-3 font-semibold">Categoría</th>
 						<th class="px-4 py-3 font-semibold">Nº de serie</th>
-						<th class="px-4 py-3 font-semibold">Ubicación</th>
+						<th class="px-4 py-3 font-semibold">Asignado a</th>
 						<th class="px-4 py-3 font-semibold">Estado</th>
 					</tr>
 				</thead>
@@ -121,7 +142,10 @@
 								{/if}
 							</td>
 							<td class="px-4 py-3 font-mono text-slate-600">{d.serial || '—'}</td>
-							<td class="px-4 py-3 text-slate-600">{d.location || '—'}</td>
+							<td class="px-4 py-3 text-slate-600">
+								{d.assigned_label || '—'}
+								{#if d.location}<span class="block text-xs text-slate-400">{d.location}</span>{/if}
+							</td>
 							<td class="px-4 py-3"><StatusBadge status={d.status} /></td>
 						</tr>
 					{/each}

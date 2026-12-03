@@ -114,3 +114,18 @@ inventario de la PWA es de un navegador en un equipo, sin usuarios ni roles; si 
 los datos del navegador se pierde, por eso la copia de seguridad a archivo JSON forma
 parte de la fase 1. IndexedDB nativo, sin Dexie: los datos son pocos y se evita una
 dependencia. Fases siguientes: préstamos y actas, etiquetas PDF y CSV, sincronización.
+
+## D16. Acceso por perfil en la PWA: dos portales en un dispositivo compartido (2026-12-02)
+La PWA se usa en un único dispositivo del centro (tablet u ordenador) donde vive la base
+de datos. La pantalla de inicio ofrece dos portales, *Cesión de equipos* y
+*Administración*; cada persona se identifica con su tarjeta QR (cámara o lector USB) o
+con usuario y contraseña, y su perfil (`admin` o `usuario`) decide el menú. **Cómo:**
+almacén `users` (IndexedDB v2), contraseñas con PBKDF2-SHA256 y tarjetas con un secreto
+aleatorio del que solo se guarda el SHA-256, todo con WebCrypto y sin dependencias. La
+tarjeta solo se muestra al generarla; reimprimir es generar otra, que invalida la
+anterior. Sesión por pestaña, con cierre a los 10 minutos sin uso. **Límite asumido:** es
+control de acceso de aplicación, no cifrado de datos. Protege las claves y ordena quién
+hace qué, pero quien tenga el dispositivo y conocimientos técnicos puede leer IndexedDB.
+Siempre debe quedar una cuenta de administración activa (no se puede degradar, desactivar,
+eliminar ni restaurar una copia sin ella). No hay recuperación de contraseña: si se
+pierde la única de administración, la salida es restaurar una copia anterior.

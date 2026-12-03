@@ -3,6 +3,8 @@
 	import { goto } from '$app/navigation';
 	import { base } from '$app/paths';
 	import { parseScan } from '$lib/qr';
+	import { auth } from '$lib/local/auth.svelte';
+	import { isCard } from '$lib/local/users';
 	import { getDeviceByCode } from '$lib/local/store';
 	import type { IScannerControls } from '@zxing/browser';
 
@@ -15,6 +17,12 @@
 
 	/** Normaliza lo leído y busca el equipo en el inventario de este navegador. */
 	async function resolveCode(raw: string) {
+		if (isCard(raw)) {
+			notFoundCode = null;
+			cameraError = 'Eso es una tarjeta de acceso, no la etiqueta de un equipo.';
+			return;
+		}
+		cameraError = null;
 		const code = parseScan(raw)?.code ?? raw.trim();
 		if (!code) return;
 		const device = await getDeviceByCode(code);
@@ -96,7 +104,9 @@
 	{#if notFoundCode}
 		<div class="mb-4 rounded-lg bg-amber-50 px-4 py-3 text-sm font-medium text-amber-800" role="alert">
 			No hay ningún equipo con el código <strong class="font-mono">{notFoundCode}</strong>.
-			<a class="underline" href="{base}/devices/new?code={encodeURIComponent(notFoundCode)}">Darlo de alta</a>
+			{#if auth.user?.role === 'admin' && auth.portal === 'admin'}
+				<a class="underline" href="{base}/devices/new?code={encodeURIComponent(notFoundCode)}">Darlo de alta</a>
+			{/if}
 		</div>
 	{/if}
 

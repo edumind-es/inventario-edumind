@@ -21,6 +21,17 @@ estática instalable que funciona sin conexión, con los datos en el navegador (
   para QR y DataMatrix pequeños, botón «Desde foto» y separación de los datos que un mismo
   código trae juntos (serie, referencia, URL), destacando los que parecen número de serie.
 
+## [Sin publicar] — PWA: acceso por perfil (2026-12-02)
+Dos portales en el mismo dispositivo: *Cesión de equipos* y *Administración* (DECISIONES.md, D16).
+- Alta inicial de la cuenta de administración. Los equipos ya dados de alta se conservan.
+- Entrada con tarjeta QR (cámara o lector USB) o con usuario y contraseña; el perfil decide
+  el menú. Un docente solo ve cesión, escáner y la ficha de consulta de un equipo.
+- Pantalla *Usuarios*: alta de docentes, contraseña, perfil, activar o desactivar y tarjeta
+  QR imprimible. Contraseñas y tarjetas se guardan solo como resumen cifrado.
+- Botón *Salir* y cierre automático tras 10 minutos sin uso.
+- La copia de seguridad incluye los usuarios (formato 2) y sigue leyendo copias de formato 1.
+- Pendiente: aulas y asignaciones, y cesión/devolución con documento firmado.
+
 ## [0.2.4] — 2026-12-01
 - Formulario de equipo (alta y edición): botón «Escanear» junto al campo *Nº de serie*. Abre
   la cámara, lee los códigos de barras de la pegatina del fabricante y lista los que

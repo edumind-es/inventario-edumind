@@ -6,14 +6,14 @@
  *
  * Mismas tablas y campos que la edición con servidor ($lib/server/db.ts)
  * para que las pantallas y los tipos de $lib/types sirvan en las dos.
- * Fase 1: categorías, equipos y ajustes. Los préstamos llegan en la fase 2
- * (subir DB_VERSION y crear su almacén en `migrate`).
+ * Versión 1: categorías, equipos y ajustes. Versión 2: usuarios (acceso por
+ * perfil). Para añadir almacenes: subir DB_VERSION y crearlos en `migrate`.
  */
 const DB_NAME = 'inventario-edumind';
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 
-export type StoreName = 'categories' | 'devices' | 'settings';
-export const STORES: StoreName[] = ['categories', 'devices', 'settings'];
+export type StoreName = 'categories' | 'devices' | 'settings' | 'users';
+export const STORES: StoreName[] = ['categories', 'devices', 'settings', 'users'];
 
 /** Fecha en el mismo formato que SQLite: `YYYY-MM-DD HH:MM:SS` en UTC. */
 export function now(): string {
@@ -43,6 +43,10 @@ function migrate(db: IDBDatabase, tx: IDBTransaction, oldVersion: number) {
 		const created_at = now();
 		for (const [code, name, color] of DEFAULT_CATEGORIES) categories.add({ code, name, color, created_at });
 		tx.objectStore('settings').add({ key: 'center_name', value: 'Centro Educativo' });
+	}
+	if (oldVersion < 2) {
+		// Personas que usan la app en este dispositivo (administración y docentes).
+		db.createObjectStore('users', { keyPath: 'id', autoIncrement: true });
 	}
 }
 

@@ -181,7 +181,9 @@ export async function setSetting(key: string, value: string): Promise<void> {
 
 /* --------------------------- Copia de seguridad --------------------------- */
 const BACKUP_APP = 'inventario-edumind-pwa';
-const BACKUP_FORMAT = 1;
+// Formato 1: categorías, equipos y ajustes. Formato 2: además, usuarios
+// (con sus claves ya cifradas; la copia no contiene contraseñas ni tarjetas).
+const BACKUP_FORMAT = 2;
 
 export type Backup = {
 	app: typeof BACKUP_APP;
@@ -190,6 +192,8 @@ export type Backup = {
 	categories: unknown[];
 	devices: unknown[];
 	settings: unknown[];
+	/** Ausente en copias de formato 1: al restaurarlas se conservan los usuarios actuales. */
+	users?: unknown[];
 };
 
 /** Todo el inventario en un objeto que se guarda como archivo JSON. */
@@ -202,7 +206,8 @@ export async function exportBackup(): Promise<Backup> {
 		exported_at,
 		categories: await wait(tx.objectStore('categories').getAll()),
 		devices: await wait(tx.objectStore('devices').getAll()),
-		settings: await wait(tx.objectStore('settings').getAll())
+		settings: await wait(tx.objectStore('settings').getAll()),
+		users: await wait(tx.objectStore('users').getAll())
 	}));
 }
 
@@ -212,7 +217,7 @@ export function checkBackup(data: unknown): { backup?: Backup; error?: string } 
 	if (!b || typeof b !== 'object' || b.app !== BACKUP_APP) {
 		return { error: 'El archivo no es una copia de seguridad de Inventario EDUmind.' };
 	}
-	if (b.format !== BACKUP_FORMAT) {
+	if (typeof b.format !== 'number' || b.format < 1 || b.format > BACKUP_FORMAT) {
 		return { error: 'La copia es de una versión más nueva de la app. Actualiza Inventario y vuelve a intentarlo.' };
 	}
 	if (![b.categories, b.devices, b.settings].every(Array.isArray)) {
@@ -223,6 +228,14 @@ export function checkBackup(data: unknown): { backup?: Backup; error?: string } 
 	if (!conId(b.categories!) || !conId(b.devices!) || !conClave) {
 		return { error: 'La copia está incompleta o dañada.' };
 	}
+	if (b.users !== undefined) {
+		const usuarios = b.users as { role?: unknown; active?: unknown }[];
+		if (!Array.isArray(usuarios) || !conId(usuarios)) return { error: 'La copia está incompleta o dañada.' };
+		// Sin nadie que administre, la app quedaría bloqueada tras restaurar.
+		if (!usuarios.some((u) => u.role === 'admin' && u.active === true)) {
+			return { error: 'La copia no contiene ninguna cuenta de administración activa. No se restaura.' };
+		}
+	}
 	return { backup: b as Backup };
 }
 
@@ -230,9 +243,11 @@ export function checkBackup(data: unknown): { backup?: Backup; error?: string } 
 export async function restoreBackup(backup: Backup): Promise<void> {
 	await transaction(STORES, 'readwrite', async (tx) => {
 		for (const name of STORES) {
+			const rows = backup[name];
+			if (!rows) continue; // copia antigua sin esa tabla: se deja como está
 			const store = tx.objectStore(name);
 			await wait(store.clear());
-			for (const row of backup[name]) await wait(store.put(row));
+			for (const row of rows) await wait(store.put(row));
 		}
 	});
 }

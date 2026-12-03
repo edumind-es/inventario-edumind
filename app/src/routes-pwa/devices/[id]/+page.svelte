@@ -5,12 +5,15 @@
 	import { page } from '$app/state';
 	import { base } from '$app/paths';
 	import StatusBadge from '$lib/components/StatusBadge.svelte';
+	import { auth } from '$lib/local/auth.svelte';
 	import { formatDate } from '$lib/format';
 	import { buildQrPayload } from '$lib/qr';
 	import { deleteDevice, getDeviceView } from '$lib/local/store';
 	import type { DeviceView } from '$lib/types';
 
 	const id = Number(page.params.id);
+	// En el portal de cesión la ficha es solo de consulta.
+	const isAdmin = $derived(auth.user?.role === 'admin' && auth.portal === 'admin');
 
 	let d = $state<DeviceView | null>(null);
 	let loaded = $state(false);
@@ -31,6 +34,7 @@
 	});
 
 	async function remove() {
+		if (!isAdmin) return;
 		await deleteDevice(id);
 		await goto(`${base}/devices`);
 	}
@@ -42,7 +46,12 @@
 
 {#if d}
 	<nav class="mb-4 text-sm text-slate-500">
-		<a href="{base}/devices" class="hover:underline">Equipos</a> · <span class="font-mono">{d.code}</span>
+		{#if isAdmin}
+			<a href="{base}/devices" class="hover:underline">Equipos</a> ·
+		{:else}
+			<a href="{base}/cesion" class="hover:underline">Cesión</a> ·
+		{/if}
+		<span class="font-mono">{d.code}</span>
 	</nav>
 
 	<div class="mb-6 flex flex-wrap items-start justify-between gap-3">
@@ -53,10 +62,12 @@
 			</div>
 			<p class="mt-1 text-lg text-slate-700">{d.name || d.model || d.category_name || 'Equipo'}</p>
 		</div>
-		<div class="flex gap-2">
-			<a class="btn-secondary" href="{base}/devices/{d.id}/edit">Editar</a>
-			<button class="btn-danger" onclick={() => (confirmDelete = true)}>Eliminar</button>
-		</div>
+		{#if isAdmin}
+			<div class="flex gap-2">
+				<a class="btn-secondary" href="{base}/devices/{d.id}/edit">Editar</a>
+				<button class="btn-danger" onclick={() => (confirmDelete = true)}>Eliminar</button>
+			</div>
+		{/if}
 	</div>
 
 	<div class="grid gap-6 lg:grid-cols-3">
@@ -121,6 +132,6 @@
 	{/if}
 {:else if loaded}
 	<p class="card p-10 text-center text-slate-600">
-		Equipo no encontrado. <a class="text-brand-700 hover:underline" href="{base}/devices">Volver a equipos</a>
+		Equipo no encontrado. <a class="text-brand-700 hover:underline" href="{base}/">Volver al inicio</a>
 	</p>
 {/if}

@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { formatDateTime } from '$lib/format';
+	import { initAuth } from '$lib/local/auth.svelte';
 	import { center, loadCenter } from '$lib/local/center.svelte';
 	import {
 		addCategory,
@@ -113,6 +114,8 @@
 		centerName = center.name;
 		await refresh();
 		message = `Copia restaurada: ${n} equipo(s).`;
+		// Si la copia traía otros usuarios, puede que haya que volver a identificarse.
+		await initAuth();
 	}
 </script>
 
@@ -152,11 +155,15 @@
 		{#if pending}
 			<div class="mt-4 rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900" role="alert">
 				<p>
-					<strong>{pending.fileName}</strong> contiene {pending.backup.devices.length} equipo(s) y
-					{pending.backup.categories.length} categoría(s), guardados el {formatDateTime(pending.backup.exported_at)}.
+					<strong>{pending.fileName}</strong> contiene {pending.backup.devices.length} equipo(s),
+					{pending.backup.categories.length} categoría(s){pending.backup.users
+						? ` y ${pending.backup.users.length} usuario(s)`
+						: ''}, guardados el {formatDateTime(pending.backup.exported_at)}.
 				</p>
 				<p class="mt-1 font-medium">
-					Al restaurar se sustituye TODO el inventario actual de este navegador. No se puede deshacer.
+					Al restaurar se sustituye TODO el inventario actual de este navegador{pending.backup.users
+						? ', incluidos los usuarios y sus contraseñas'
+						: ''}. No se puede deshacer.
 				</p>
 				<div class="mt-3 flex gap-2">
 					<button class="btn-danger" onclick={restore}>Sí, sustituir por esta copia</button>

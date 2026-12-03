@@ -188,13 +188,22 @@ export async function regenerateCard(id: number): Promise<{ payload?: string; er
 
 export async function deleteUser(id: number, currentUserId: number): Promise<Result> {
 	if (id === currentUserId) return { error: 'No puedes eliminar tu propia cuenta mientras la usas.' };
-	return transaction(['users'], 'readwrite', async (tx) => {
+	return transaction(['users', 'devices', 'spaces'], 'readwrite', async (tx) => {
 		const store = tx.objectStore('users');
 		const rows = await wait<UserRow[]>(store.getAll());
 		const actual = rows.find((u) => u.id === id);
 		if (!actual) return {};
 		if (esAdminActivo(actual) && rows.filter(esAdminActivo).length === 1) {
 			return { error: 'Es la única cuenta de administración activa: no se puede eliminar.' };
+		}
+		// Lo que tenía a su cargo no se borra: queda sin asignar.
+		const devices = tx.objectStore('devices');
+		for (const d of await wait<{ assigned_user_id?: number | null }[]>(devices.getAll())) {
+			if (d.assigned_user_id === id) await wait(devices.put({ ...d, assigned_user_id: null }));
+		}
+		const spaces = tx.objectStore('spaces');
+		for (const s of await wait<{ responsible_user_id?: number | null }[]>(spaces.getAll())) {
+			if (s.responsible_user_id === id) await wait(spaces.put({ ...s, responsible_user_id: null }));
 		}
 		await wait(store.delete(id));
 		return {};

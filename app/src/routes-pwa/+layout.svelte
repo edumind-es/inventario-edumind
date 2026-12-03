@@ -33,6 +33,11 @@
 		},
 		CESION,
 		{
+			href: '/spaces',
+			label: 'Aulas',
+			icon: 'M3 21h18M5 21V5a2 2 0 012-2h10a2 2 0 012 2v16M9 21v-4h6v4M9 7h.01M15 7h.01M9 11h.01M15 11h.01'
+		},
+		{
 			href: '/users',
 			label: 'Usuarios',
 			icon: 'M17 20h5v-2a4 4 0 00-3-3.87M9 20H4v-2a4 4 0 013-3.87m6-2a4 4 0 10-4-4 4 4 0 004 4zm6 0a3 3 0 10-2.5-1.35'

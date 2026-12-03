@@ -5,10 +5,11 @@
 	import { base } from '$app/paths';
 	import DeviceForm from '$lib/components/DeviceForm.svelte';
 	import { readDeviceForm } from '$lib/device-input';
-	import { createDevice, listCategories } from '$lib/local/store';
+	import { createDevice, listAssignees, listCategories, type Assignee } from '$lib/local/store';
 	import type { Category } from '$lib/types';
 
 	let categories = $state<Category[] | null>(null);
+	let assignees = $state<Assignee[]>([]);
 	let error = $state<string | null>(null);
 	// Si se llega desde «Escanear» con un código que no existía, se propone ese código.
 	let values = $state<Record<string, string> | null>(
@@ -16,11 +17,11 @@
 	);
 
 	onMount(async () => {
-		categories = await listCategories();
+		[categories, assignees] = await Promise.all([listCategories(), listAssignees()]);
 	});
 
 	async function save(form: FormData) {
-		const result = await createDevice(readDeviceForm(form));
+		const result = await createDevice(readDeviceForm(form), String(form.get('assigned') ?? ''));
 		if (result.error) {
 			error = result.error;
 			values = Object.fromEntries(form) as Record<string, string>;
@@ -40,6 +41,6 @@
 	</nav>
 	<h1 class="mb-6 text-2xl font-bold text-slate-900">Nuevo equipo</h1>
 	{#if categories}
-		<DeviceForm {categories} {values} {error} submitLabel="Crear equipo" onsave={save} />
+		<DeviceForm {categories} {values} {error} {assignees} submitLabel="Crear equipo" onsave={save} />
 	{/if}
 </div>

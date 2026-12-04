@@ -93,9 +93,9 @@ export function checkIdle() {
 /* ------------------------------ Permisos por perfil ------------------------------ */
 const SIN_SESION = ['/acceso', '/setup'];
 
-/** Un docente solo ve cesión, escáner y la ficha (de consulta) de un equipo. */
+/** Un docente solo ve cesión (y sus documentos), escáner y la ficha de un equipo. */
 function permitidoDocente(path: string): boolean {
-	return path === '/cesion' || path === '/scan' || /^\/devices\/\d+$/.test(path);
+	return path === '/scan' || /^\/cesion(\/\d+)?$/.test(path) || /^\/devices\/\d+$/.test(path);
 }
 
 /** A dónde hay que ir en lugar de `path`, o null si se puede ver. */

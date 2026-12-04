@@ -5,10 +5,17 @@
 	import { parseScan } from '$lib/qr';
 	import { devicesInCharge, getDeviceByCode } from '$lib/local/store';
 	import StatusBadge from '$lib/components/StatusBadge.svelte';
+	import { formatDate, isOverdue } from '$lib/format';
+	import { LOAN_STATUS_NAME, listLoans, loanNumber, type Loan } from '$lib/local/loans';
 
 	let cargo = $state<Awaited<ReturnType<typeof devicesInCharge>> | null>(null);
+	// Administración ve todas las cesiones en curso; cada docente, las suyas.
+	const esAdmin = $derived(auth.user?.role === 'admin' && auth.portal === 'admin');
+	let loans = $state.raw<Loan[] | null>(null);
 	$effect(() => {
-		if (auth.user) devicesInCharge(auth.user.id).then((r) => (cargo = r));
+		if (!auth.user) return;
+		devicesInCharge(auth.user.id).then((r) => (cargo = r));
+		listLoans({ enCurso: true, userId: esAdmin ? undefined : auth.user.id }).then((r) => (loans = r));
 	});
 
 	let code = $state('');
@@ -31,7 +38,7 @@
 <div class="mx-auto max-w-xl">
 	<div class="mb-6">
 		<h1 class="text-2xl font-bold text-slate-900">Cesión de equipos</h1>
-		<p class="text-slate-600">Hola, {auth.user?.name}. Busca un equipo por su etiqueta.</p>
+		<p class="text-slate-600">Hola, {auth.user?.name}. Busca un equipo por su etiqueta para solicitarlo o devolverlo.</p>
 	</div>
 
 	{#if notFound}
@@ -47,6 +54,39 @@
 		</form>
 		<a class="btn-secondary mt-3 w-full" href="{base}/scan">Escanear la etiqueta con la cámara</a>
 	</section>
+
+	{#if loans}
+		<section class="card mt-4 overflow-hidden" data-seccion="cesiones">
+			<header class="border-b border-slate-200 px-5 py-4">
+				<h2 class="font-semibold text-slate-900">{esAdmin ? 'Cesiones en curso' : 'Tus cesiones'}</h2>
+			</header>
+			{#if loans.length === 0}
+				<p class="px-5 py-6 text-center text-sm text-slate-500">
+					No hay cesiones en curso. Busca un equipo para solicitar una.
+				</p>
+			{:else}
+				<ul class="divide-y divide-slate-100">
+					{#each loans as l (l.id)}
+						<li class="flex flex-wrap items-center justify-between gap-3 px-5 py-3">
+							<a href="{base}/cesion/{l.id}" class="min-w-0 hover:underline">
+								<span class="font-mono font-semibold text-brand-700">{loanNumber(l.id)}</span>
+								<span class="text-slate-700"> · {l.device_code} · {l.device_label}</span>
+								{#if esAdmin}<span class="text-slate-500"> · {l.borrower_name}</span>{/if}
+								{#if l.due_at && l.status === 'abierta'}
+									<span class="block text-xs {isOverdue(l.due_at, null) ? 'font-semibold text-red-700' : 'text-slate-500'}">
+										Devolución prevista: {formatDate(l.due_at)}{isOverdue(l.due_at, null) ? ' · fuera de plazo' : ''}
+									</span>
+								{/if}
+							</a>
+							<span class="badge {l.status === 'pendiente' ? 'bg-amber-100 text-amber-800' : 'bg-sky-100 text-sky-800'}">
+								{LOAN_STATUS_NAME[l.status]}
+							</span>
+						</li>
+					{/each}
+				</ul>
+			{/if}
+		</section>
+	{/if}
 
 	{#snippet lista(devices: NonNullable<typeof cargo>['own'])}
 		<ul class="divide-y divide-slate-100">
@@ -91,8 +131,4 @@
 		{/each}
 	{/if}
 
-	<p class="mt-4 rounded-lg bg-slate-100 px-4 py-3 text-sm text-slate-600">
-		De momento puedes consultar los equipos. La cesión y la devolución con documento firmado llegarán en una
-		próxima versión.
-	</p>
 </div>

@@ -21,6 +21,19 @@ estática instalable que funciona sin conexión, con los datos en el navegador (
   para QR y DataMatrix pequeños, botón «Desde foto» y separación de los datos que un mismo
   código trae juntos (serie, referencia, URL), destacando los que parecen número de serie.
 
+## [Sin publicar] — PWA: cesión y devolución con documento firmado (2026-12-04)
+Ver DECISIONES.md, D18.
+- Desde la ficha de un equipo disponible se genera el *documento de cesión* (docente: a su
+  nombre; administración: a nombre de cualquiera). Queda *pendiente de firma*.
+- La cesión se **abre** solo al firmar en pantalla (dedo, lápiz o ratón) o al guardar la foto
+  del documento impreso y firmado; entonces el equipo pasa a *Prestado*.
+- La devolución se **cierra** igual, con su propio documento y el estado en que se devuelve.
+- Portal de cesión: «Tus cesiones»; administración ve todas las que están en curso. La ficha
+  del equipo muestra quién lo tiene y, para administración, el historial.
+- Cada docente solo ve y firma sus cesiones. Un equipo prestado no se puede eliminar.
+- IndexedDB v4 (almacén `loans`). Copia de seguridad en formato 4, con firmas y fotos;
+  sigue leyendo los formatos 1 a 3.
+
 ## [Sin publicar] — PWA: aulas, asignaciones y texto de la etiqueta (2026-12-03)
 Ver DECISIONES.md, D17.
 - Pantalla *Aulas*: espacios del centro con su responsable y en calidad de qué responde.

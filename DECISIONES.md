@@ -148,3 +148,29 @@ En su lugar, el formulario acepta el texto de la etiqueta («SN# …», «ProdID
 EliteBook …»), que el propio dispositivo captura con «Escanear texto» (iPad, iPhone y
 muchos Android) o que se escribe o pega, y `src/lib/label-parse.ts` rellena serie, marca,
 modelo y referencia. La persona lo revisa antes de guardar.
+
+## D18. Cesión y devolución con documento firmado en la PWA (2026-12-04)
+**Tres estados.** `pendiente` (documento generado, sin firma; el equipo sigue disponible),
+`abierta` (firmada; equipo *prestado*) y `cerrada` (devolución firmada; equipo *disponible*).
+La cesión solo cambia de estado al registrar una **prueba**: la firma trazada en pantalla
+o la foto del documento impreso y firmado. El estado `pendiente` existe para poder ir a
+imprimir y firmar con calma sin perder la solicitud; una pendiente se puede anular, una
+firmada no se borra (queda como historial).
+
+**Dónde se guardan firmas y fotos.** Como imagen dentro de la propia cesión (almacén
+`loans`, IndexedDB v4): la firma en PNG y la foto reducida a 1600 px en JPEG (unos
+100–300 KB). Son datos personales: no salen del dispositivo salvo en la copia de seguridad
+(formato 4), que hay que custodiar como tal. Se descartó guardarlas aparte como archivos
+porque la copia en un único JSON es lo que hace recuperable el inventario.
+
+**El documento no cambia después de firmado.** La cesión guarda copia del nombre de la
+persona y del código, descripción y nº de serie del equipo tal como eran al generarla.
+
+**Permisos.** Se comprueban en `src/lib/local/loans.ts`, no solo en las pantallas: un
+docente solo solicita a su nombre y solo firma o anula sus cesiones; administración, todas.
+Como en D16, es control de acceso de aplicación en un dispositivo compartido, no una firma
+electrónica cualificada: la prueba es la imagen de la firma y quién estaba identificado.
+
+**Límites conocidos.** Un equipo, una persona por cesión (sin cesiones en lote). El texto
+de condiciones es fijo. La edición con servidor conserva sus préstamos y actas propios.
+

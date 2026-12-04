@@ -34,6 +34,14 @@ export type SpaceView = Space & { responsible_name: string | null; device_count:
 export type Assignee = { value: string; label: string; group: string };
 
 type PersonRow = { id: number; name: string; active: boolean };
+/** Lo mínimo de una cesión para saber quién tiene el equipo (ver ./loans.ts). */
+type LoanBrief = {
+	device_id: number;
+	status: string;
+	borrower_name: string;
+	checkout_at: string | null;
+	due_at: string | null;
+};
 
 function parseAssigned(value: string | null | undefined): Assignment {
 	const m = /^([us]):(\d+)$/.exec(value ?? '');
@@ -92,7 +100,14 @@ export async function deleteCategory(id: number): Promise<Result> {
 }
 
 /* -------------------------------- Equipos -------------------------------- */
-function toView(d: DeviceRow, categories: Category[], people: PersonRow[], spaces: Space[]): LocalDeviceView {
+function toView(
+	d: DeviceRow,
+	categories: Category[],
+	people: PersonRow[],
+	spaces: Space[],
+	loans: LoanBrief[]
+): LocalDeviceView {
+	const cesion = loans.find((l) => l.device_id === d.id && l.status === 'abierta');
 	const c = categories.find((x) => x.id === d.category_id);
 	const persona = people.find((u) => u.id === d.assigned_user_id);
 	const aula = spaces.find((s) => s.id === d.assigned_space_id);
@@ -105,26 +120,26 @@ function toView(d: DeviceRow, categories: Category[], people: PersonRow[], space
 		category_name: c?.name ?? null,
 		category_code: c?.code ?? null,
 		category_color: c?.color ?? null,
-		// Los préstamos llegan en la fase 2.
-		holder_name: null,
-		checkout_at: null,
-		due_at: null
+		holder_name: cesion?.borrower_name ?? null,
+		checkout_at: cesion?.checkout_at ?? null,
+		due_at: cesion?.due_at ?? null
 	};
 }
 
 async function allViews(): Promise<LocalDeviceView[]> {
-	const [devices, categories, people, spaces] = await transaction(
-		['devices', 'categories', 'users', 'spaces'],
+	const [devices, categories, people, spaces, loans] = await transaction(
+		['devices', 'categories', 'users', 'spaces', 'loans'],
 		'readonly',
 		(tx) =>
 			Promise.all([
 				wait<DeviceRow[]>(tx.objectStore('devices').getAll()),
 				wait<Category[]>(tx.objectStore('categories').getAll()),
 				wait<PersonRow[]>(tx.objectStore('users').getAll()),
-				wait<Space[]>(tx.objectStore('spaces').getAll())
+				wait<Space[]>(tx.objectStore('spaces').getAll()),
+				wait<LoanBrief[]>(tx.objectStore('loans').getAll())
 			])
 	);
-	return devices.map((d) => toView(d, categories, people, spaces));
+	return devices.map((d) => toView(d, categories, people, spaces, loans));
 }
 
 export async function listDevices(filters: DeviceFilters = {}): Promise<LocalDeviceView[]> {
@@ -196,8 +211,19 @@ export async function updateDevice(id: number, input: DeviceInput, assigned = ''
 	});
 }
 
-export async function deleteDevice(id: number): Promise<void> {
-	await transaction(['devices'], 'readwrite', (tx) => wait(tx.objectStore('devices').delete(id)));
+export async function deleteDevice(id: number): Promise<Result> {
+	return transaction(['devices', 'loans'], 'readwrite', async (tx) => {
+		const loans = tx.objectStore('loans');
+		const suyas = (await wait<(LoanBrief & { id: number })[]>(loans.getAll())).filter((l) => l.device_id === id);
+		// Con una cesión firmada y sin devolver, el equipo está en manos de alguien.
+		if (suyas.some((l) => l.status === 'abierta')) {
+			return { error: 'Este equipo está prestado. Registra antes su devolución.' };
+		}
+		// Las solicitudes sin firmar se anulan; las cesiones cerradas quedan como historial.
+		for (const l of suyas.filter((l) => l.status === 'pendiente')) await wait(loans.delete(l.id));
+		await wait(tx.objectStore('devices').delete(id));
+		return {};
+	});
 }
 
 export async function deviceCounts() {
@@ -318,8 +344,9 @@ export async function setSetting(key: string, value: string): Promise<void> {
 const BACKUP_APP = 'inventario-edumind-pwa';
 // Formato 1: categorías, equipos y ajustes. Formato 2: además, usuarios
 // (con sus claves ya cifradas; la copia no contiene contraseñas ni tarjetas).
-// Formato 3: además, aulas.
-const BACKUP_FORMAT = 3;
+// Formato 3: además, aulas. Formato 4: además, cesiones, con las firmas y las
+// fotos de los documentos firmados (datos personales: guardar la copia a buen recaudo).
+const BACKUP_FORMAT = 4;
 
 export type Backup = {
 	app: typeof BACKUP_APP;
@@ -332,6 +359,8 @@ export type Backup = {
 	users?: unknown[];
 	/** Ausente en copias anteriores al formato 3: al restaurarlas se conservan las aulas actuales. */
 	spaces?: unknown[];
+	/** Ausente en copias anteriores al formato 4: al restaurarlas se conservan las cesiones actuales. */
+	loans?: unknown[];
 };
 
 /** Todo el inventario en un objeto que se guarda como archivo JSON. */
@@ -346,7 +375,8 @@ export async function exportBackup(): Promise<Backup> {
 		devices: await wait(tx.objectStore('devices').getAll()),
 		settings: await wait(tx.objectStore('settings').getAll()),
 		users: await wait(tx.objectStore('users').getAll()),
-		spaces: await wait(tx.objectStore('spaces').getAll())
+		spaces: await wait(tx.objectStore('spaces').getAll()),
+		loans: await wait(tx.objectStore('loans').getAll())
 	}));
 }
 
@@ -375,8 +405,10 @@ export function checkBackup(data: unknown): { backup?: Backup; error?: string } 
 			return { error: 'La copia no contiene ninguna cuenta de administración activa. No se restaura.' };
 		}
 	}
-	if (b.spaces !== undefined && (!Array.isArray(b.spaces) || !conId(b.spaces))) {
-		return { error: 'La copia está incompleta o dañada.' };
+	for (const tabla of [b.spaces, b.loans]) {
+		if (tabla !== undefined && (!Array.isArray(tabla) || !conId(tabla))) {
+			return { error: 'La copia está incompleta o dañada.' };
+		}
 	}
 	return { backup: b as Backup };
 }

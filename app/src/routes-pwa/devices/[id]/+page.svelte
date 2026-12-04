@@ -9,6 +9,8 @@
 	import { formatDate } from '$lib/format';
 	import { buildQrPayload } from '$lib/qr';
 	import { deleteDevice, getDeviceView, type LocalDeviceView } from '$lib/local/store';
+	import { LOAN_STATUS_NAME, listLoans, loanNumber, requestLoan, type Loan } from '$lib/local/loans';
+	import { listUsers, type LocalUser } from '$lib/local/users';
 
 	const id = Number(page.params.id);
 	// En el portal de cesión la ficha es solo de consulta.
@@ -19,8 +21,35 @@
 	let qrSvg = $state('');
 	let confirmDelete = $state(false);
 
+	/* ------------------------------- Cesiones ------------------------------- */
+	let loans = $state.raw<Loan[]>([]);
+	let people = $state<LocalUser[]>([]);
+	let borrower = $state('');
+	let dueDate = $state('');
+	let loanNotes = $state('');
+	let loanError = $state<string | null>(null);
+
+	// La cesión sin cerrar de este equipo, si la hay.
+	const enCurso = $derived(loans.find((l) => l.status !== 'cerrada') ?? null);
+	// Un docente solo puede abrir los documentos de sus propias cesiones.
+	const puedeVer = (l: Loan) => isAdmin || l.user_id === auth.user?.id;
+
+	async function solicitar(e: SubmitEvent) {
+		e.preventDefault();
+		if (!auth.user) return;
+		loanError = null;
+		const result = await requestLoan(
+			{ deviceId: id, userId: isAdmin ? Number(borrower) : auth.user.id, dueDate, notes: loanNotes },
+			{ id: auth.user.id, name: auth.user.name, role: isAdmin ? 'admin' : 'usuario' }
+		);
+		if (result.error) loanError = result.error;
+		else await goto(`${base}/cesion/${result.id}`);
+	}
+
 	onMount(async () => {
 		d = await getDeviceView(id);
+		loans = await listLoans({ deviceId: id });
+		if (isAdmin) people = (await listUsers()).filter((u) => u.active);
 		loaded = true;
 		if (d) {
 			// Mismo contenido de QR que la edición con servidor: las etiquetas valen para las dos.
@@ -34,8 +63,10 @@
 
 	async function remove() {
 		if (!isAdmin) return;
-		await deleteDevice(id);
-		await goto(`${base}/devices`);
+		const result = await deleteDevice(id);
+		confirmDelete = false;
+		if (result.error) loanError = result.error;
+		else await goto(`${base}/devices`);
 	}
 </script>
 
@@ -110,7 +141,77 @@
 			</dl>
 		</section>
 
-		<aside>
+		<section class="card p-6 lg:col-span-2 lg:row-start-2" id="cesion">
+			<h2 class="mb-4 font-semibold text-slate-900">Cesión</h2>
+			{#if loanError}
+				<p class="mb-3 rounded-lg bg-red-50 px-3 py-2 text-sm font-medium text-red-700" role="alert">{loanError}</p>
+			{/if}
+			{#if enCurso}
+				<p class="text-slate-700">
+					{enCurso.status === 'abierta' ? 'Prestado a' : 'Solicitado por'}
+					<strong>{enCurso.borrower_name}</strong>
+					{#if enCurso.status === 'abierta'}desde el {formatDate(enCurso.checkout_at)}{/if}
+					{#if enCurso.due_at}· devolución prevista el {formatDate(enCurso.due_at)}{/if}
+					<span class="badge ml-1 bg-slate-100 text-slate-700">{LOAN_STATUS_NAME[enCurso.status]}</span>
+				</p>
+				{#if puedeVer(enCurso)}
+					<a class="btn-primary mt-4" href="{base}/cesion/{enCurso.id}">
+						{enCurso.status === 'abierta' ? 'Ver documento o devolver' : 'Firmar el documento'}
+					</a>
+				{/if}
+			{:else if d.status === 'disponible'}
+				<form class="grid gap-4 sm:grid-cols-2" onsubmit={solicitar}>
+					{#if isAdmin}
+						<div>
+							<label class="label" for="loan_user">Se cede a *</label>
+							<select class="input" id="loan_user" bind:value={borrower} required>
+								<option value="">Selecciona…</option>
+								{#each people as u (u.id)}
+									<option value={String(u.id)}>{u.name}</option>
+								{/each}
+							</select>
+						</div>
+					{/if}
+					<div>
+						<label class="label" for="loan_due">Devolución prevista (opcional)</label>
+						<input class="input" id="loan_due" type="date" bind:value={dueDate} />
+					</div>
+					<div class="sm:col-span-2">
+						<label class="label" for="loan_notes">Observaciones (opcional)</label>
+						<input class="input" id="loan_notes" bind:value={loanNotes} placeholder="Con cargador y funda" />
+					</div>
+					<div class="sm:col-span-2">
+						<button class="btn-primary" type="submit">
+							{isAdmin ? 'Generar documento de cesión' : 'Solicitar este equipo'}
+						</button>
+						<p class="mt-2 text-xs text-slate-500">
+							Se genera el documento. La cesión se abre al firmarlo en pantalla o al fotografiarlo firmado.
+						</p>
+					</div>
+				</form>
+			{:else}
+				<p class="text-slate-600">Este equipo no se puede ceder ahora: no está disponible.</p>
+			{/if}
+
+			{#if isAdmin && loans.some((l) => l.status === 'cerrada')}
+				<h3 class="mb-2 mt-6 text-sm font-semibold text-slate-900">Historial</h3>
+				<ul class="divide-y divide-slate-100 text-sm">
+					{#each loans.filter((l) => l.status === 'cerrada') as l (l.id)}
+						<li class="flex flex-wrap items-center justify-between gap-2 py-2">
+							<span>
+								<a class="font-mono font-semibold text-brand-700 hover:underline" href="{base}/cesion/{l.id}">
+									{loanNumber(l.id)}
+								</a>
+								· {l.borrower_name}
+							</span>
+							<span class="text-slate-500">{formatDate(l.checkout_at)} → {formatDate(l.returned_at)}</span>
+						</li>
+					{/each}
+				</ul>
+			{/if}
+		</section>
+
+		<aside class="lg:row-start-1 lg:col-start-3">
 			<section class="card p-6 text-center">
 				<h2 class="mb-3 font-semibold text-slate-900">Código QR</h2>
 				<!-- SVG generado en el navegador por la librería qrcode a partir del código del equipo -->

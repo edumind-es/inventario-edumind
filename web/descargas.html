@@ -42,31 +42,31 @@
       <tbody>
       <tr>
         <td>Windows</td>
-        <td><a href="inventario-edumind-windows-x64.zip" download>inventario-edumind-windows-x64.zip</a></td>
+        <td><a href="https://github.com/edumind-es/inventario-edumind/releases/download/v0.2.4/inventario-edumind-windows-x64.zip" download>inventario-edumind-windows-x64.zip</a></td>
         <td>46 MB</td>
         <td class="hash">f66fcd796a05aa405f9d2d5614af5cd2de01d0d4aa82054c82133b8c4169f505</td>
       </tr>
       <tr>
         <td>macOS (Apple Silicon)</td>
-        <td><a href="inventario-edumind-macos-arm64.zip" download>inventario-edumind-macos-arm64.zip</a></td>
+        <td><a href="https://github.com/edumind-es/inventario-edumind/releases/download/v0.2.4/inventario-edumind-macos-arm64.zip" download>inventario-edumind-macos-arm64.zip</a></td>
         <td>51 MB</td>
         <td class="hash">92375cadc928b488e109f8a35c4afd73992d8059103d0a076f693dd19d803ec7</td>
       </tr>
       <tr>
         <td>macOS (Intel)</td>
-        <td><a href="inventario-edumind-macos-x64.zip" download>inventario-edumind-macos-x64.zip</a></td>
+        <td><a href="https://github.com/edumind-es/inventario-edumind/releases/download/v0.2.4/inventario-edumind-macos-x64.zip" download>inventario-edumind-macos-x64.zip</a></td>
         <td>52 MB</td>
         <td class="hash">67b5696d593b9a6f7983a8b0650e530bfc83c797369de3eccc43ee628b93cc7c</td>
       </tr>
       <tr>
         <td>Linux · Abalar / Ubuntu / Debian</td>
-        <td><a href="inventario-edumind-linux-x64.zip" download>inventario-edumind-linux-x64.zip</a></td>
+        <td><a href="https://github.com/edumind-es/inventario-edumind/releases/download/v0.2.4/inventario-edumind-linux-x64.zip" download>inventario-edumind-linux-x64.zip</a></td>
         <td>57 MB</td>
         <td class="hash">176969962cec7f87671165e7469404ec04b491f0540bb4b131f0e8c2dc19a47d</td>
       </tr>
       <tr>
         <td>Linux ARM (Raspberry Pi…)</td>
-        <td><a href="inventario-edumind-linux-arm64.zip" download>inventario-edumind-linux-arm64.zip</a></td>
+        <td><a href="https://github.com/edumind-es/inventario-edumind/releases/download/v0.2.4/inventario-edumind-linux-arm64.zip" download>inventario-edumind-linux-arm64.zip</a></td>
         <td>56 MB</td>
         <td class="hash">b50d490f4b23113874ce486835e05a90a75d867ac6edd7789ecfe8edf496cd6b</td>
       </tr>
@@ -111,7 +111,9 @@
     })();
   </script>
   <script>
-    // Reescribe los enlaces de descarga hacia los assets de la GitHub Release.
+    // Los enlaces de la tabla ya llevan escrita en el HTML la dirección de la release (funcionan
+    // sin JavaScript). Esto solo completa el botón principal, que rellena el script de arriba.
+    // Al publicar otra versión hay que cambiar BASE y los href de la tabla a la vez.
     (function () {
       var BASE = 'https://github.com/edumind-es/inventario-edumind/releases/download/v0.2.4/';
       document.querySelectorAll('a[download]').forEach(function (a) {

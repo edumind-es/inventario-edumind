@@ -232,6 +232,7 @@ export async function deviceCounts() {
 	return {
 		total: devices.length,
 		disponibles: cuenta('disponible'),
+		prestados: cuenta('prestado'),
 		mantenimiento: cuenta('mantenimiento'),
 		baja: cuenta('baja')
 	};

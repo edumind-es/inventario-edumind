@@ -36,7 +36,8 @@
   .tag{font-size:.68rem;font-weight:700;padding:.1rem .45rem;border-radius:999px}
   .tag.instalador{background:#dcfce7;color:#166534}
   .tag.zip{background:#e2e8f0;color:#475569}
-  .h{font-family:ui-monospace,monospace;font-size:.7rem;color:#64748b}
+  /* El SHA-256 completo es el texto de la celda; aquí solo se recorta a la vista. */
+  .h{font-family:ui-monospace,monospace;font-size:.7rem;color:#64748b;max-width:17ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   code{background:#f1efe9;padding:.1rem .35rem;border-radius:4px;font-size:.85em}
   footer{margin-top:2.5rem;text-align:center;color:var(--muted);font-size:.82rem}
   footer a{color:var(--teal)}
@@ -107,13 +108,13 @@
   <table>
     <thead><tr><th>Sistema</th><th>Tipo</th><th>Archivo</th><th>Tamaño</th><th>SHA-256</th></tr></thead>
     <tbody>
-<tr><td>Linux · Abalar / Ubuntu / Debian</td><td><span class="tag instalador">instalador</span></td><td><a href="inventario-edumind_0.2.4_amd64.deb" download>inventario-edumind_0.2.4_amd64.deb</a></td><td>37 MB</td><td class="h" title="a70602d748115bf1bcbd917b4981d41bddc7b3c5c97e242a7bf399e848ad5733">0f519832755caa83…</td></tr>
-<tr><td>Linux · ARM</td><td><span class="tag instalador">instalador</span></td><td><a href="inventario-edumind_0.2.4_arm64.deb" download>inventario-edumind_0.2.4_arm64.deb</a></td><td>37 MB</td><td class="h" title="3d9c22ce1ced0124305f7fa9ce0baba03867f95ed8b0a90cb0c55b822316f710">bafd1e85780e13ec…</td></tr>
-<tr><td>Windows</td><td><span class="tag zip">zip</span></td><td><a href="inventario-edumind-windows-x64.zip" download>inventario-edumind-windows-x64.zip</a></td><td>46 MB</td><td class="h" title="f66fcd796a05aa405f9d2d5614af5cd2de01d0d4aa82054c82133b8c4169f505">f8d65d3a4bfa7050…</td></tr>
-<tr><td>macOS · Apple Silicon</td><td><span class="tag zip">zip</span></td><td><a href="inventario-edumind-macos-arm64.zip" download>inventario-edumind-macos-arm64.zip</a></td><td>51 MB</td><td class="h" title="92375cadc928b488e109f8a35c4afd73992d8059103d0a076f693dd19d803ec7">4dbdff5937840bfe…</td></tr>
-<tr><td>macOS · Intel</td><td><span class="tag zip">zip</span></td><td><a href="inventario-edumind-macos-x64.zip" download>inventario-edumind-macos-x64.zip</a></td><td>52 MB</td><td class="h" title="67b5696d593b9a6f7983a8b0650e530bfc83c797369de3eccc43ee628b93cc7c">cfa61fd36696a18d…</td></tr>
-<tr><td>Linux · Abalar / Ubuntu / Debian</td><td><span class="tag zip">zip</span></td><td><a href="inventario-edumind-linux-x64.zip" download>inventario-edumind-linux-x64.zip</a></td><td>57 MB</td><td class="h" title="176969962cec7f87671165e7469404ec04b491f0540bb4b131f0e8c2dc19a47d">2c79b88f566459c3…</td></tr>
-<tr><td>Linux · ARM</td><td><span class="tag zip">zip</span></td><td><a href="inventario-edumind-linux-arm64.zip" download>inventario-edumind-linux-arm64.zip</a></td><td>56 MB</td><td class="h" title="b50d490f4b23113874ce486835e05a90a75d867ac6edd7789ecfe8edf496cd6b">6a2aa563e580b04e…</td></tr>
+<tr><td>Linux · Abalar / Ubuntu / Debian</td><td><span class="tag instalador">instalador</span></td><td><a href="inventario-edumind_0.2.4_amd64.deb" download>inventario-edumind_0.2.4_amd64.deb</a></td><td>37 MB</td><td class="h">a70602d748115bf1bcbd917b4981d41bddc7b3c5c97e242a7bf399e848ad5733</td></tr>
+<tr><td>Linux · ARM</td><td><span class="tag instalador">instalador</span></td><td><a href="inventario-edumind_0.2.4_arm64.deb" download>inventario-edumind_0.2.4_arm64.deb</a></td><td>37 MB</td><td class="h">3d9c22ce1ced0124305f7fa9ce0baba03867f95ed8b0a90cb0c55b822316f710</td></tr>
+<tr><td>Windows</td><td><span class="tag zip">zip</span></td><td><a href="inventario-edumind-windows-x64.zip" download>inventario-edumind-windows-x64.zip</a></td><td>46 MB</td><td class="h">f66fcd796a05aa405f9d2d5614af5cd2de01d0d4aa82054c82133b8c4169f505</td></tr>
+<tr><td>macOS · Apple Silicon</td><td><span class="tag zip">zip</span></td><td><a href="inventario-edumind-macos-arm64.zip" download>inventario-edumind-macos-arm64.zip</a></td><td>51 MB</td><td class="h">92375cadc928b488e109f8a35c4afd73992d8059103d0a076f693dd19d803ec7</td></tr>
+<tr><td>macOS · Intel</td><td><span class="tag zip">zip</span></td><td><a href="inventario-edumind-macos-x64.zip" download>inventario-edumind-macos-x64.zip</a></td><td>52 MB</td><td class="h">67b5696d593b9a6f7983a8b0650e530bfc83c797369de3eccc43ee628b93cc7c</td></tr>
+<tr><td>Linux · Abalar / Ubuntu / Debian</td><td><span class="tag zip">zip</span></td><td><a href="inventario-edumind-linux-x64.zip" download>inventario-edumind-linux-x64.zip</a></td><td>57 MB</td><td class="h">176969962cec7f87671165e7469404ec04b491f0540bb4b131f0e8c2dc19a47d</td></tr>
+<tr><td>Linux · ARM</td><td><span class="tag zip">zip</span></td><td><a href="inventario-edumind-linux-arm64.zip" download>inventario-edumind-linux-arm64.zip</a></td><td>56 MB</td><td class="h">b50d490f4b23113874ce486835e05a90a75d867ac6edd7789ecfe8edf496cd6b</td></tr>
     </tbody>
   </table>
   </div>
@@ -142,6 +143,10 @@
     <a href="https://edumind.es/es/legal/ia">política de IA de EDUmind</a>
   </footer>
 </div>
+<script>
+  // El texto emergente del SHA-256 sale del propio texto de la celda: no hay un segundo valor que mantener.
+  document.querySelectorAll('td.h').forEach(function (td) { td.title = td.textContent.trim(); });
+</script>
 <script>
   var DL = {"mac-arm64":{"installer":null,"zip":"inventario-edumind-macos-arm64.zip"},"mac-x64":{"installer":null,"zip":"inventario-edumind-macos-x64.zip"},"win":{"installer":null,"zip":"inventario-edumind-windows-x64.zip"},"linux":{"installer":"inventario-edumind_0.2.4_amd64.deb","zip":"inventario-edumind-linux-x64.zip"}};
   (function(){

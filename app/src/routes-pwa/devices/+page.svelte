@@ -5,8 +5,7 @@
 	import { listAssignees, listCategories, listDevices, type Assignee, type LocalDeviceView } from '$lib/local/store';
 	import type { Category, DeviceStatus } from '$lib/types';
 
-	// «Prestado» llega con los préstamos (fase 2).
-	const statuses: DeviceStatus[] = ['disponible', 'mantenimiento', 'baja'];
+	const statuses: DeviceStatus[] = ['disponible', 'prestado', 'mantenimiento', 'baja'];
 
 	// Los filtros viven en la dirección (?q=…&status=…&cat=…), como en la edición con servidor.
 	const filters = $derived({
@@ -15,6 +14,9 @@
 		categoryId: page.url.searchParams.get('cat') ?? '',
 		assigned: page.url.searchParams.get('assigned') ?? ''
 	});
+
+	// Con algún filtro puesto, el recuento es de lo que coincide, no del inventario entero.
+	const hayFiltro = $derived(Boolean(filters.search || filters.status || filters.categoryId || filters.assigned));
 
 	let devices = $state<LocalDeviceView[] | null>(null);
 	let categories = $state<Category[]>([]);
@@ -45,7 +47,7 @@
 <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
 	<div>
 		<h1 class="text-2xl font-bold text-slate-900">Equipos</h1>
-		<p class="text-slate-600">{devices ? `${devices.length} equipo(s) en el inventario.` : 'Cargando…'}</p>
+		<p class="text-slate-600">{devices ? `${devices.length} equipo(s) ${hayFiltro ? 'con estos filtros' : 'en el inventario'}.` : 'Cargando…'}</p>
 	</div>
 	<a class="btn-primary" href="{base}/devices/new">Nuevo equipo</a>
 </div>

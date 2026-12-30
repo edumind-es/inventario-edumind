@@ -414,15 +414,35 @@ export function checkBackup(data: unknown): { backup?: Backup; error?: string } 
 	return { backup: b as Backup };
 }
 
-/** SUSTITUYE todo el inventario de este navegador por el de la copia. */
-export async function restoreBackup(backup: Backup): Promise<void> {
+/** Lee un archivo elegido por la persona y comprueba que es una copia válida. No toca nada. */
+export async function readBackupFile(file: File): Promise<{ backup?: Backup; error?: string }> {
+	try {
+		return checkBackup(JSON.parse(await file.text()));
+	} catch {
+		return { error: 'No se pudo leer el archivo: no es una copia válida.' };
+	}
+}
+
+/** Qué contiene una copia, en una frase, para enseñarlo antes de confirmar. */
+export function backupSummary(backup: Backup): string {
+	const usuarios = backup.users ? ` y ${backup.users.length} usuario(s)` : '';
+	return `${backup.devices.length} equipo(s), ${backup.categories.length} categoría(s)${usuarios}`;
+}
+
+/**
+ * SUSTITUYE todo el inventario de este navegador por el de la copia, en una
+ * sola transacción: o se guarda entera o no cambia nada.
+ * Con `vaciarAusentes`, las tablas que la copia no trae se vacían en lugar de
+ * conservarse (restauración sin sesión: no debe sobrevivir nada de lo que había).
+ */
+export async function restoreBackup(backup: Backup, opciones: { vaciarAusentes?: boolean } = {}): Promise<void> {
 	await transaction(STORES, 'readwrite', async (tx) => {
 		for (const name of STORES) {
 			const rows = backup[name];
-			if (!rows) continue; // copia antigua sin esa tabla: se deja como está
+			if (!rows && !opciones.vaciarAusentes) continue; // copia antigua sin esa tabla: se deja como está
 			const store = tx.objectStore(name);
 			await wait(store.clear());
-			for (const row of rows) await wait(store.put(row));
+			for (const row of rows ?? []) await wait(store.put(row));
 		}
 	});
 }

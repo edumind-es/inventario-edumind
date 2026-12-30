@@ -8,6 +8,7 @@
  */
 import { now, transaction, wait } from './db';
 import { hashPassword, randomToken, sha256 } from './crypto';
+import { restoreBackup, type Backup } from './store';
 
 export type LocalRole = 'admin' | 'usuario';
 export const ROLE_NAME: Record<LocalRole, string> = { admin: 'Administración', usuario: 'Docente' };
@@ -230,4 +231,39 @@ export async function verifyCard(raw: string): Promise<LocalUser | null> {
 	const hash = await sha256(token);
 	const u = (await allRows()).find((x) => x.card_hash === hash);
 	return u && u.active ? publico(u) : null;
+}
+
+/* ---------------- Restaurar una copia sin sesión (contraseña perdida) ---------------- */
+export type BackupAdmin = { id: number; name: string; username: string };
+
+/** Cuentas de administración activas que trae una copia (sin sus claves). */
+export function adminsInBackup(backup: Backup): BackupAdmin[] {
+	return ((backup.users ?? []) as Partial<UserRow>[])
+		.filter((u) => u.role === 'admin' && u.active === true && typeof u.id === 'number' && typeof u.username === 'string')
+		.map((u) => ({ id: u.id!, name: String(u.name ?? u.username), username: u.username! }));
+}
+
+/**
+ * Restaura una copia desde la pantalla de acceso, sin estar identificado, y
+ * fija a la vez una contraseña nueva para una de sus cuentas de administración.
+ *
+ * - No es una puerta trasera: hace falta el archivo de copia, y lo que había en
+ *   el navegador se sustituye ENTERO (también las tablas que la copia no trae),
+ *   así que nunca da acceso a los datos anteriores.
+ * - La contraseña se resume antes y se guarda en la misma transacción que la
+ *   copia: o queda todo (datos y contraseña nueva) o no cambia nada. No hay
+ *   estado intermedio sin contraseña.
+ */
+export async function restoreWithNewAdminPassword(backup: Backup, adminId: number, password: string): Promise<Result> {
+	if (!adminsInBackup(backup).some((a) => a.id === adminId)) {
+		return { error: 'Esa cuenta no es una cuenta de administración activa de la copia.' };
+	}
+	const error = validarClave(password, 'admin');
+	if (error) return { error };
+	const clave = await hashPassword(password);
+	const users = (backup.users as UserRow[]).map((u) =>
+		u.id === adminId ? { ...u, password_hash: clave.hash, password_salt: clave.salt } : u
+	);
+	await restoreBackup({ ...backup, users }, { vaciarAusentes: true });
+	return {};
 }

@@ -77,7 +77,8 @@
 		</div>
 		<button class="btn-primary w-full" type="submit" disabled={saving}>Crear cuenta y empezar</button>
 		<p class="text-xs text-slate-500">
-			Apunta la contraseña: se guarda cifrada solo en este navegador y nadie puede recuperarla por ti. Los
+			Apunta la contraseña: se guarda cifrada solo en este navegador y nadie puede recuperarla por ti. Si la
+			pierdes, solo podrás volver a entrar restaurando una copia de seguridad desde la pantalla de acceso. Los
 			equipos que ya estuvieran dados de alta se conservan.
 		</p>
 	</form>

@@ -5,11 +5,12 @@
 	import { center, loadCenter } from '$lib/local/center.svelte';
 	import {
 		addCategory,
-		checkBackup,
+		backupSummary,
 		deleteCategory,
 		exportBackup,
 		getSetting,
 		listCategoriesWithCount,
+		readBackupFile,
 		restoreBackup,
 		setSetting,
 		type Backup,
@@ -88,13 +89,9 @@
 		backupError = null;
 		pending = null;
 		if (!file) return;
-		try {
-			const check = checkBackup(JSON.parse(await file.text()));
-			if (check.error) backupError = check.error;
-			else pending = { backup: check.backup!, fileName: file.name };
-		} catch {
-			backupError = 'No se pudo leer el archivo: no es una copia válida.';
-		}
+		const check = await readBackupFile(file);
+		if (check.error) backupError = check.error;
+		else pending = { backup: check.backup!, fileName: file.name };
 	}
 
 	async function restore() {
@@ -155,10 +152,8 @@
 		{#if pending}
 			<div class="mt-4 rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900" role="alert">
 				<p>
-					<strong>{pending.fileName}</strong> contiene {pending.backup.devices.length} equipo(s),
-					{pending.backup.categories.length} categoría(s){pending.backup.users
-						? ` y ${pending.backup.users.length} usuario(s)`
-						: ''}, guardados el {formatDateTime(pending.backup.exported_at)}.
+					<strong>{pending.fileName}</strong> contiene {backupSummary(pending.backup)}, guardados el
+					{formatDateTime(pending.backup.exported_at)}.
 				</p>
 				<p class="mt-1 font-medium">
 					Al restaurar se sustituye TODO el inventario actual de este navegador{pending.backup.users

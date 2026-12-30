@@ -3,6 +3,18 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.1.0/). Las versiones
 se refieren a los paquetes publicados en GitHub Releases.
 
+## [Sin publicar] — restaurar una copia sin sesión y descargas sin JavaScript (2026-12-30)
+- PWA: la pantalla de acceso ofrece «Restaurar una copia» para cuando se ha perdido la
+  contraseña de administración (antes la restauración solo estaba en *Ajustes*, que exige
+  estar dentro). Pide el archivo de copia, avisa de que sustituye los datos de este
+  navegador y obliga a crear una contraseña nueva de administración antes de entrar. Datos
+  y contraseña se guardan en una sola operación: cancelar no cambia nada. Usa la misma
+  restauración que *Ajustes*. Ver DECISIONES.md, D16.
+- Web de descargas (`index.html` y `descargas.html`): los enlaces de la tabla llevan escrita
+  en el HTML la dirección de la release 0.2.4 de GitHub. Antes la ponía un script y, sin
+  JavaScript, el enlace apuntaba a un fichero de la carpeta publicada: un ZIP antiguo con el
+  mismo nombre y otro SHA-256, o un `.deb` inexistente.
+
 ## [Sin publicar] — edición PWA sin servidor, fase 1 (2026-12-01)
 Segunda edición de la app para equipos donde no se puede instalar nada (Abalar): web
 estática instalable que funciona sin conexión, con los datos en el navegador (DECISIONES.md, D15).

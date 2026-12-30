@@ -130,6 +130,20 @@ Siempre debe quedar una cuenta de administración activa (no se puede degradar, 
 eliminar ni restaurar una copia sin ella). No hay recuperación de contraseña: si se
 pierde la única de administración, la salida es restaurar una copia anterior.
 
+**Añadido 2026-12-30: esa salida se alcanza desde la pantalla de acceso.** Antes la
+restauración solo estaba en *Ajustes*, que exige estar dentro, así que la salida no se
+podía usar. Ahora la pantalla de acceso ofrece «Restaurar una copia»: se elige el archivo,
+se avisa de que sustituye los datos de este navegador y se pide una contraseña nueva para
+una cuenta de administración de la copia. **No es una puerta trasera:** hace falta el
+archivo; la contraseña nueva y los datos se guardan en una sola transacción (o todo o
+nada: cancelar no cambia nada y nunca queda una cuenta sin contraseña); y, al no haber
+nadie identificado, se sustituye todo, también las tablas que una copia antigua no trae,
+de modo que nunca se accede a los datos que había. Equivale a borrar los datos del
+navegador y cargar la copia, algo que ya puede hacer quien tiene el dispositivo. Las
+copias de formato 1 (sin usuarios) no sirven aquí. **Consecuencia asumida:** quien tenga
+un archivo de copia puede hacerse con la administración de ese inventario; la copia ya
+contenía todos los datos y hay que custodiarla como tal (PRIVACIDAD.md).
+
 ## D17. Aulas con responsable, asignación de equipos y texto de la etiqueta (2026-12-03)
 **Aulas.** Almacén `spaces` (IndexedDB v3): cada aula o espacio tiene un responsable
 (un usuario) y «en calidad de qué» responde (tutoría, coordinación, dirección). Un equipo

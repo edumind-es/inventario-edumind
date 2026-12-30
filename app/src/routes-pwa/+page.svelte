@@ -4,7 +4,7 @@
 	import { formatDateTime } from '$lib/format';
 	import { deviceCounts, getSetting } from '$lib/local/store';
 
-	let counts = $state({ total: 0, disponibles: 0, mantenimiento: 0, baja: 0 });
+	let counts = $state({ total: 0, disponibles: 0, prestados: 0, mantenimiento: 0, baja: 0 });
 	let lastBackup = $state('');
 	let ready = $state(false);
 
@@ -16,6 +16,7 @@
 	const cards = $derived([
 		{ label: 'Equipos totales', value: counts.total, tone: 'text-slate-900', href: '/devices' },
 		{ label: 'Disponibles', value: counts.disponibles, tone: 'text-emerald-600', href: '/devices?status=disponible' },
+		{ label: 'Prestados', value: counts.prestados, tone: 'text-amber-600', href: '/devices?status=prestado' },
 		{ label: 'Mantenimiento', value: counts.mantenimiento, tone: 'text-sky-600', href: '/devices?status=mantenimiento' },
 		{ label: 'De baja', value: counts.baja, tone: 'text-slate-500', href: '/devices?status=baja' }
 	]);
@@ -36,7 +37,7 @@
 	</div>
 </div>
 
-<div class="grid grid-cols-2 gap-4 lg:grid-cols-4">
+<div class="grid grid-cols-2 gap-4 lg:grid-cols-5">
 	{#each cards as c (c.label)}
 		<a href="{base}{c.href}" class="card p-5 transition-shadow hover:shadow-md">
 			<p class="text-sm font-medium text-slate-500">{c.label}</p>

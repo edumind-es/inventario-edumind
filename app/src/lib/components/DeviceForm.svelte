@@ -165,14 +165,23 @@
 		</div>
 		<div>
 			<label class="label" for="status">Estado</label>
-			<select class="input" id="status" name="status">
-				{#each ['disponible', 'mantenimiento', 'baja'] as s (s)}
-					<option value={s} selected={v('status', 'disponible') === s}>
-						{s === 'disponible' ? 'Disponible' : s === 'mantenimiento' ? 'Mantenimiento' : 'De baja'}
-					</option>
-				{/each}
-			</select>
-			<p class="mt-1 text-xs text-slate-500">El estado «Prestado» se gestiona desde préstamos.</p>
+			{#if device?.status === 'prestado'}
+				<!-- Prestado: se enseña tal cual y sin poder cambiarlo; al guardar se conserva. -->
+				<select class="input" id="status" disabled>
+					<option selected>Prestado</option>
+				</select>
+			{:else}
+				<select class="input" id="status" name="status">
+					{#each ['disponible', 'mantenimiento', 'baja'] as s (s)}
+						<option value={s} selected={v('status', 'disponible') === s}>
+							{s === 'disponible' ? 'Disponible' : s === 'mantenimiento' ? 'Mantenimiento' : 'De baja'}
+						</option>
+					{/each}
+				</select>
+			{/if}
+			<p class="mt-1 text-xs text-slate-500">
+				El estado «Prestado» se gestiona desde {onsave ? '«Cesión de equipos»' : '«Préstamos»'}.
+			</p>
 		</div>
 	</div>
 

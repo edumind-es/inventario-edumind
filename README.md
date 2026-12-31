@@ -111,8 +111,7 @@ Doble licencia, a elección de quien recibe el software: **AGPL-3.0-or-later** o
 [LICENSE-EUPL-1.2.txt](LICENSE-EUPL-1.2.txt), [NOTICE](NOTICE), [AUTHORS](AUTHORS),
 [COPYRIGHT](COPYRIGHT) y [CREDITS.md](CREDITS.md).
 
-El código es libre; la marca **EDUmind®** es propiedad de Luis Vilela Acuña y no se cede con
-el código ([TRADEMARKS.md](TRADEMARKS.md)).
+**EDUmind®** es marca registrada de Luis Vilela Acuña. Puedes usar la app y compartirla gratis con su nombre y su logo, sin pedir permiso. Si publicas una versión modificada, ponle otro nombre y otro logo. Para usar la marca con fines comerciales, pide permiso (ver [TRADEMARKS.md](TRADEMARKS.md)).
 
 > **Nota sobre el código fuente:** conforme al Art. 13 de la AGPL-3.0, el código fuente
 > completo está publicado en [`app/`](app/). El de los paquetes 0.2.0/0.2.1 no se conservó;

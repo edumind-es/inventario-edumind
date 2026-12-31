@@ -31,7 +31,7 @@ licencias MIT/BSD.
 
 - `web/logo.png` (también `logo-edumind.png`, `icons/*.png` y `favicon.png` en la app):
   ilustración «inventario EDUmind» (caja con dispositivos y el globo EDUmind). Identidad
-  propia de EDUmind®, marca registrada de Luis Vilela Acuña; no se cede con el código
+  propia de EDUmind®, marca registrada de Luis Vilela Acuña; se puede compartir gratis con la app sin modificar
   (ver TRADEMARKS.md). Origen de la ilustración: pendiente de confirmar por el autor
   (posible generación con IA a partir de la identidad EDUmind).
 - `favicon.svg`: cuadrado teal con las letras «EM», propio.

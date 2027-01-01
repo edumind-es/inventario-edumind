@@ -4,6 +4,7 @@
 	import { base } from '$app/paths';
 	import { parseScan } from '$lib/qr';
 	import { auth } from '$lib/local/auth.svelte';
+	import { memoria } from '$lib/local/memoria.svelte';
 	import { isCard } from '$lib/local/users';
 	import { getDeviceByCode } from '$lib/local/store';
 	import type { IScannerControls } from '@zxing/browser';
@@ -28,6 +29,12 @@
 		const device = await getDeviceByCode(code);
 		if (device) await goto(`${base}/devices/${device.id}`);
 		else notFoundCode = code;
+	}
+
+	// El código viaja en memoria, no en la dirección: puede ser cualquier texto escrito a mano.
+	function darDeAlta() {
+		memoria.codigoNuevo = notFoundCode ?? '';
+		goto(`${base}/devices/new`);
 	}
 
 	function onSubmit(e: SubmitEvent) {
@@ -105,7 +112,7 @@
 		<div class="mb-4 rounded-lg bg-amber-50 px-4 py-3 text-sm font-medium text-amber-800" role="alert">
 			No hay ningún equipo con el código <strong class="font-mono">{notFoundCode}</strong>.
 			{#if auth.user?.role === 'admin' && auth.portal === 'admin'}
-				<a class="underline" href="{base}/devices/new?code={encodeURIComponent(notFoundCode)}">Darlo de alta</a>
+				<button class="cursor-pointer underline" type="button" onclick={darDeAlta}>Darlo de alta</button>
 			{/if}
 		</div>
 	{/if}

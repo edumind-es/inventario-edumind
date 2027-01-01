@@ -3,6 +3,14 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.1.0/). Las versiones
 se refieren a los paquetes publicados en GitHub Releases.
 
+## [Sin publicar] — edición web: buscador y cesiones devueltas (2027-01-01)
+- PWA: el texto del buscador de *Equipos* ya no va en la dirección de la página, así que no
+  queda en el historial ni puede llegar al servidor al recargar. Se guarda en memoria: se
+  conserva al volver atrás desde una ficha y se olvida al recargar o al salir. Estado,
+  categoría y asignación siguen en la dirección. Lo mismo con el código no encontrado en
+  *Escanear* que se propone en *Nuevo equipo*. Una dirección antigua con `?q=` o `?code=`
+  funciona y se limpia al abrirla.
+
 ## [Sin publicar] — privacidad de la edición web (2027-01-01)
 - `PRIVACIDAD.md` describe la edición web (`inventario.edumind.es`): qué guarda el
   navegador, que el acceso no cifra los datos, qué llevan las copias y los documentos, qué

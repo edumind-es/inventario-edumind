@@ -5,6 +5,7 @@
 	import { base } from '$app/paths';
 	import DeviceForm from '$lib/components/DeviceForm.svelte';
 	import { readDeviceForm } from '$lib/device-input';
+	import { memoria } from '$lib/local/memoria.svelte';
 	import { createDevice, listAssignees, listCategories, type Assignee } from '$lib/local/store';
 	import type { Category } from '$lib/types';
 
@@ -12,11 +13,13 @@
 	let assignees = $state<Assignee[]>([]);
 	let error = $state<string | null>(null);
 	// Si se llega desde «Escanear» con un código que no existía, se propone ese código.
-	let values = $state<Record<string, string> | null>(
-		page.url.searchParams.get('code') ? { code: page.url.searchParams.get('code')! } : null
-	);
+	// (`?code=` solo llega en direcciones guardadas de versiones anteriores.)
+	const codigo = memoria.codigoNuevo || page.url.searchParams.get('code');
+	let values = $state<Record<string, string> | null>(codigo ? { code: codigo } : null);
 
 	onMount(async () => {
+		memoria.codigoNuevo = '';
+		if (page.url.search) goto(`${base}/devices/new`, { replaceState: true });
 		[categories, assignees] = await Promise.all([listCategories(), listAssignees()]);
 	});
 

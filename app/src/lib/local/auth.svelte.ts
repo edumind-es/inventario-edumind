@@ -2,6 +2,7 @@
  * Sesión de la edición PWA. Vive en la pestaña (sessionStorage): al cerrarla
  * hay que volver a identificarse. Pensada para un dispositivo compartido.
  */
+import { olvidar } from './memoria.svelte';
 import { getUser, hasAdmin, verifyCard, verifyPassword, type LocalRole, type LocalUser } from './users';
 
 export type Portal = 'admin' | 'cesion';
@@ -76,6 +77,7 @@ export function logout(notice: string | null = null) {
 	auth.user = null;
 	auth.portal = 'cesion';
 	auth.notice = notice;
+	olvidar(); // dispositivo compartido: lo buscado no pasa a la siguiente persona
 	guardar();
 }
 

@@ -1,15 +1,18 @@
 <script lang="ts">
+	import { afterNavigate, goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { base } from '$app/paths';
 	import StatusBadge, { DEVICE_STATUS_LABEL } from '$lib/components/StatusBadge.svelte';
 	import { listAssignees, listCategories, listDevices, type Assignee, type LocalDeviceView } from '$lib/local/store';
+	import { memoria } from '$lib/local/memoria.svelte';
 	import type { Category, DeviceStatus } from '$lib/types';
 
 	const statuses: DeviceStatus[] = ['disponible', 'prestado', 'mantenimiento', 'baja'];
 
-	// Los filtros viven en la dirección (?q=…&status=…&cat=…), como en la edición con servidor.
+	// Estado, categoría y asignación viven en la dirección (?status=…&cat=…&assigned=…), para
+	// poder enlazarlos. El texto buscado NO: puede ser un nombre (ver $lib/local/memoria.svelte.ts).
 	const filters = $derived({
-		search: page.url.searchParams.get('q')?.trim() ?? '',
+		search: memoria.busqueda,
 		status: page.url.searchParams.get('status') ?? '',
 		categoryId: page.url.searchParams.get('cat') ?? '',
 		assigned: page.url.searchParams.get('assigned') ?? ''
@@ -23,16 +26,54 @@
 	let assignees = $state<Assignee[]>([]);
 	const grupos = $derived([...new Set(assignees.map((a) => a.group))]);
 
+	// Lo que hay escrito en el buscador; solo se aplica al pulsar «Filtrar».
+	let escrito = $state(memoria.busqueda);
+	function buscar(texto: string) {
+		escrito = texto;
+		memoria.busqueda = texto.trim();
+	}
+
+	/** Dirección del listado con estos filtros, sin los vacíos y nunca con el texto buscado. */
+	function direccion(params: URLSearchParams): string {
+		const limpios = new URLSearchParams([...params].filter(([k, v]) => k !== 'q' && v));
+		return `${base}/devices${limpios.size ? `?${limpios}` : ''}`;
+	}
+
+	function onFiltrar(e: SubmitEvent) {
+		e.preventDefault();
+		buscar(escrito);
+		const datos = new FormData(e.currentTarget as HTMLFormElement);
+		const destino = direccion(new URLSearchParams([...datos].map(([k, v]) => [k, String(v)])));
+		if (destino !== page.url.pathname + page.url.search) goto(destino, { keepFocus: true, noScroll: true });
+	}
+
+	// Direcciones guardadas de versiones anteriores (?q=…): se usa el texto y se quita de la dirección.
+	$effect(() => {
+		const antiguo = page.url.searchParams.get('q');
+		if (antiguo === null) return;
+		buscar(antiguo);
+		goto(direccion(page.url.searchParams), { replaceState: true, keepFocus: true, noScroll: true });
+	});
+
+	// Al llegar por un enlace (menú, Panel, Aulas, «Limpiar») el listado empieza sin búsqueda;
+	// al volver atrás, por ejemplo desde una ficha, se conserva.
+	afterNavigate(({ type, from, to }) => {
+		if (type === 'link' || (type === 'goto' && from?.route.id !== to?.route.id)) buscar('');
+	});
+
 	$effect(() => {
 		const f = filters;
+		let vigente = true; // evita que una consulta anterior pise a la última
 		listDevices({
 			search: f.search || undefined,
 			status: f.status || undefined,
 			categoryId: f.categoryId ? Number(f.categoryId) : undefined
 		}).then((rows) => {
+			if (!vigente) return;
 			// «Asignado a»: una persona o aula concreta, o «ninguno» para los de uso común.
 			devices = !f.assigned ? rows : rows.filter((d) => (f.assigned === 'ninguno' ? !d.assigned : d.assigned === f.assigned));
 		});
+		return () => (vigente = false);
 	});
 	$effect(() => {
 		listCategories().then((rows) => (categories = rows));
@@ -52,14 +93,15 @@
 	<a class="btn-primary" href="{base}/devices/new">Nuevo equipo</a>
 </div>
 
-<form method="GET" action="{base}/devices" class="card mb-4 flex flex-wrap items-end gap-3 p-4">
+<form class="card mb-4 flex flex-wrap items-end gap-3 p-4" onsubmit={onFiltrar}>
 	<div class="min-w-[220px] flex-1">
 		<label class="label" for="q">Buscar</label>
+		<!-- Sin `name` ni autocompletado: el navegador no debe recordar lo buscado -->
 		<input
 			class="input"
 			id="q"
-			name="q"
-			value={filters.search}
+			autocomplete="off"
+			bind:value={escrito}
 			placeholder="Código, nombre, marca, modelo o nº de serie"
 		/>
 	</div>

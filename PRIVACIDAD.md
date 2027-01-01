@@ -80,7 +80,13 @@ sincronización: otro navegador u otro dispositivo empieza vacío.
 | Caché del navegador | Los ficheros de la propia aplicación, para que funcione sin conexión; ningún dato del inventario |
 
 No usa cookies ni `localStorage`. El historial del navegador puede conservar las direcciones
-visitadas, que incluyen lo que se haya escrito en el buscador de *Equipos*.
+visitadas: llevan la pantalla, números internos (de un equipo, una cesión, una persona o un
+aula) y los filtros elegidos, pero no nombres ni lo que se escriba en la aplicación. El texto
+del buscador de *Equipos* y los códigos que se teclean en *Escanear* quedan solo en memoria:
+se olvidan al recargar, al salir o al cerrar la pestaña.
+
+Hasta el cambio del 2027-01-01 ese texto sí formaba parte de la dirección. Las direcciones
+antiguas que queden en el historial o en los marcadores lo conservan hasta que se borren ahí.
 
 La cámara solo se enciende al pulsar su botón. La imagen se analiza en el propio dispositivo
 y no se guarda, salvo la foto del documento firmado, que se reduce antes de guardarla.
@@ -118,8 +124,13 @@ y borrar las que ya no hagan falta.
 - **Eliminar a una persona** quita su usuario y sus asignaciones, pero **sus cesiones se
   conservan** con su nombre y su firma o foto. Eliminar un equipo conserva también sus
   cesiones ya cerradas.
-- Una solicitud sin firmar se puede anular y desaparece. **Una cesión firmada no se puede
-  borrar desde la aplicación.**
+- Una solicitud sin firmar se puede anular y desaparece. **Una cesión en curso** (firmada y
+  sin devolver) **no se puede borrar.**
+- **Una cesión ya devuelta** la puede borrar administración, una a una, desde su documento (en
+  *Cesión de equipos*, «Cesiones devueltas», o en el historial del equipo). Desaparecen de
+  IndexedDB el nombre, las firmas o fotos de la entrega y de la devolución, las fechas y las
+  observaciones; el equipo no cambia. No se puede deshacer, y si se restaura una copia
+  anterior, la cesión vuelve.
 - **Para borrarlo todo** hay que eliminar los datos del sitio `inventario.edumind.es` en los
   ajustes del navegador. Se van el inventario, los usuarios, las firmas y la caché, y no se
   puede deshacer. Cerrar la sesión no borra nada.
@@ -134,10 +145,10 @@ restauración y borrado) todas las peticiones fueron para pedir ficheros de la p
 aplicación: ninguna llevó datos del inventario y ninguna fue a otro dominio. No hay analítica
 ni telemetría en la aplicación.
 
-- **Excepción, el buscador de *Equipos*:** el texto buscado forma parte de la dirección de la
-  página. Normalmente se resuelve en el dispositivo, pero si se recarga esa página cuando la
-  aplicación no está en la caché, la dirección, con ese texto, llega al servidor. Es mejor
-  no buscar ahí nombres de personas.
+- **Si se recarga una página cuando la aplicación no está en la caché**, su dirección llega
+  al servidor. No incluye lo que se haya buscado ni nombres. La excepción es una dirección
+  guardada antes del cambio del 2027-01-01 con texto de búsqueda (`?q=…`) o un código
+  (`?code=…`): la aplicación lo quita al abrirla, pero esa primera petición puede llevarlo.
 - **Cloudflare:** la web se sirve a través de Cloudflare, que recibe la conexión y, por
   tanto, la dirección IP completa. También indica a los navegadores compatibles que le avisen
   de los fallos de conexión con el sitio (cabecera `NEL`, a `a.nel.cloudflare.com`).
@@ -159,9 +170,10 @@ los registros dependen de ese servidor.
 
 ## Web de descargas (edumind.es / GitHub)
 
-Página estática sin cookies ni analítica. Las descargas se sirven desde GitHub Releases
-(o desde edumind.es); el único enlace externo es la política de privacidad general de
-EDUmind: https://edumind.es/es/legal/privacidad
+Página estática sin cookies ni analítica. Las descargas enlazan a GitHub Releases. Los demás
+enlaces externos son el repositorio en GitHub, la política de privacidad general de EDUmind
+(https://edumind.es/es/legal/privacidad) y su política de IA (https://edumind.es/es/legal/ia).
+Al pulsar un enlace a GitHub se aplican las condiciones de ese servicio.
 
 ## Responsabilidad
 

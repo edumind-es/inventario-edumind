@@ -169,7 +169,7 @@ modelo y referencia. La persona lo revisa antes de guardar.
 La cesión solo cambia de estado al registrar una **prueba**: la firma trazada en pantalla
 o la foto del documento impreso y firmado. El estado `pendiente` existe para poder ir a
 imprimir y firmar con calma sin perder la solicitud; una pendiente se puede anular, una
-firmada no se borra (queda como historial).
+firmada no se borra (queda como historial; desde 2027-01-01, hasta que se borra ya devuelta).
 
 **Dónde se guardan firmas y fotos.** Como imagen dentro de la propia cesión (almacén
 `loans`, IndexedDB v4): la firma en PNG y la foto reducida a 1600 px en JPEG (unos
@@ -179,6 +179,15 @@ porque la copia en un único JSON es lo que hace recuperable el inventario.
 
 **El documento no cambia después de firmado.** La cesión guarda copia del nombre de la
 persona y del código, descripción y nº de serie del equipo tal como eran al generarla.
+
+**Cambio 2027-01-01: una cesión devuelta se puede borrar.** Antes ninguna firmada se borraba,
+y los nombres y firmas de préstamos terminados no tenían más salida que vaciar el navegador.
+Ahora administración puede borrar las *cerradas*, una a una y con confirmación. Las que están
+en curso no: son la prueba de quién tiene el equipo. Lo comprueba `deleteClosedLoan`, no solo
+la pantalla. Se borra la fila entera, que es donde están las imágenes; el equipo no guarda
+referencias a sus cesiones. *Cesión de equipos* muestra a administración la lista de devueltas
+porque las de un equipo ya eliminado no tenían desde dónde abrirse. No hay borrado en lote ni
+por antigüedad.
 
 **Permisos.** Se comprueban en `src/lib/local/loans.ts`, no solo en las pantallas: un
 docente solo solicita a su nombre y solo firma o anula sus cesiones; administración, todas.

@@ -122,8 +122,11 @@ enlace no aparece.
 
 ### Privacidad
 
-Nada sale del centro, sin analítica ni telemetría. Qué guarda la app, dónde,
-cuánto tiempo y qué exporta: [PRIVACIDAD.md](PRIVACIDAD.md).
+Sin analítica ni telemetría. En la **edición con servidor**, los datos se quedan en el
+ordenador donde se instala y, en modo red, viajan solo por la red del centro. En la
+**edición web** (`inventario.edumind.es`), el inventario se guarda en el navegador y no se
+envía a ningún servidor, pero la página se descarga de internet y el servidor web registra las
+visitas. Qué guarda la app, dónde, cuánto tiempo y qué exporta: [PRIVACIDAD.md](PRIVACIDAD.md).
 
 ### Hecho con IA
 

@@ -12,10 +12,21 @@
 	// Administración ve todas las cesiones en curso; cada docente, las suyas.
 	const esAdmin = $derived(auth.user?.role === 'admin' && auth.portal === 'admin');
 	let loans = $state.raw<Loan[] | null>(null);
+	// Historial, solo para administración: incluye las cesiones de equipos ya eliminados,
+	// que no tienen ficha desde la que abrirlas.
+	let devueltas = $state.raw<Loan[]>([]);
 	$effect(() => {
 		if (!auth.user) return;
 		devicesInCharge(auth.user.id).then((r) => (cargo = r));
-		listLoans({ enCurso: true, userId: esAdmin ? undefined : auth.user.id }).then((r) => (loans = r));
+		if (esAdmin) {
+			listLoans().then((r) => {
+				loans = r.filter((l) => l.status !== 'cerrada');
+				devueltas = r.filter((l) => l.status === 'cerrada');
+			});
+		} else {
+			devueltas = [];
+			listLoans({ enCurso: true, userId: auth.user.id }).then((r) => (loans = r));
+		}
 	});
 
 	let code = $state('');
@@ -86,6 +97,26 @@
 				</ul>
 			{/if}
 		</section>
+	{/if}
+
+	{#if esAdmin && devueltas.length > 0}
+		<details class="card mt-4 overflow-hidden" data-seccion="devueltas">
+			<summary class="cursor-pointer px-5 py-4 font-semibold text-slate-900">
+				Cesiones devueltas ({devueltas.length})
+			</summary>
+			<ul class="divide-y divide-slate-100 border-t border-slate-200">
+				{#each devueltas as l (l.id)}
+					<li class="px-5 py-3">
+						<a href="{base}/cesion/{l.id}" class="hover:underline">
+							<span class="font-mono font-semibold text-brand-700">{loanNumber(l.id)}</span>
+							<span class="text-slate-700"> · {l.device_code} · {l.device_label}</span>
+							<span class="text-slate-500"> · {l.borrower_name}</span>
+							<span class="block text-xs text-slate-500">{formatDate(l.checkout_at)} → {formatDate(l.returned_at)}</span>
+						</a>
+					</li>
+				{/each}
+			</ul>
+		</details>
 	{/if}
 
 	{#snippet lista(devices: NonNullable<typeof cargo>['own'])}

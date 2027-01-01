@@ -152,6 +152,23 @@ export async function cancelLoan(id: number, actor: Actor): Promise<LoanResult> 
 	});
 }
 
+/**
+ * Borra una cesión ya devuelta, con su documento y las imágenes de las dos firmas
+ * (van dentro de la propia cesión). Solo administración; nunca una en curso, porque
+ * es la prueba de quién tiene el equipo. El equipo no guarda ninguna referencia a ella.
+ */
+export async function deleteClosedLoan(id: number, actor: Actor): Promise<LoanResult> {
+	if (actor.role !== 'admin') return { error: 'Solo administración puede borrar una cesión.' };
+	return transaction(['loans'], 'readwrite', async (tx) => {
+		const store = tx.objectStore('loans');
+		const loan = await wait<Loan | undefined>(store.get(id));
+		if (!loan) return { error: 'La cesión ya no existe.' };
+		if (loan.status !== 'cerrada') return { error: 'Esta cesión está en curso: no se puede borrar hasta que se devuelva el equipo.' };
+		await wait(store.delete(id));
+		return {};
+	});
+}
+
 /** Cambia el estado del equipo, si sigue existiendo. */
 async function marcarEquipo(tx: IDBTransaction, deviceId: number, de: string, a: Device['status']) {
 	const store = tx.objectStore('devices');

@@ -124,8 +124,13 @@ y borrar las que ya no hagan falta.
 - **Eliminar a una persona** quita su usuario y sus asignaciones, pero **sus cesiones se
   conservan** con su nombre y su firma o foto. Eliminar un equipo conserva también sus
   cesiones ya cerradas.
-- Una solicitud sin firmar se puede anular y desaparece. **Una cesión firmada no se puede
-  borrar desde la aplicación.**
+- Una solicitud sin firmar se puede anular y desaparece. **Una cesión en curso** (firmada y
+  sin devolver) **no se puede borrar.**
+- **Una cesión ya devuelta** la puede borrar administración, una a una, desde su documento (en
+  *Cesión de equipos*, «Cesiones devueltas», o en el historial del equipo). Desaparecen de
+  IndexedDB el nombre, las firmas o fotos de la entrega y de la devolución, las fechas y las
+  observaciones; el equipo no cambia. No se puede deshacer, y si se restaura una copia
+  anterior, la cesión vuelve.
 - **Para borrarlo todo** hay que eliminar los datos del sitio `inventario.edumind.es` en los
   ajustes del navegador. Se van el inventario, los usuarios, las firmas y la caché, y no se
   puede deshacer. Cerrar la sesión no borra nada.

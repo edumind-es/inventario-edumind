@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
+	import { onMount, tick } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { base } from '$app/paths';
@@ -12,6 +12,7 @@
 		LOAN_STATUS_NAME,
 		cancelLoan,
 		closeLoan,
+		deleteClosedLoan,
 		getLoan,
 		loanNumber,
 		openLoan,
@@ -115,6 +116,35 @@
 			return;
 		}
 		await goto(`${base}/cesion`);
+	}
+
+	/* ------------- Borrar una cesión ya devuelta (solo administración) ------------- */
+	// <dialog> nativo: retiene el foco, se cierra con Escape y devuelve el foco al botón.
+	let dialogoBorrar = $state<HTMLDialogElement>();
+	let borrada = $state<Pick<Loan, 'id' | 'device_id'> | null>(null); // sin nombre ni firmas
+	let avisoBorrada = $state<HTMLElement>();
+
+	async function borrar() {
+		if (!loan || !actor || busy) return;
+		busy = true;
+		error = null;
+		try {
+			const result = await deleteClosedLoan(loan.id, actor);
+			if (result.error) {
+				error = result.error;
+				return;
+			}
+			borrada = { id: loan.id, device_id: loan.device_id };
+			loan = null;
+			await tick();
+			avisoBorrada?.focus();
+		} catch (err) {
+			console.error(err);
+			error = 'No se pudo borrar. La cesión sigue guardada.';
+		} finally {
+			busy = false;
+			dialogoBorrar?.close();
+		}
 	}
 </script>
 
@@ -330,9 +360,12 @@
 				</div>
 			</section>
 		{:else}
-			<div class="mt-4 flex gap-2 print:hidden">
+			<div class="mt-4 flex flex-wrap gap-2 print:hidden">
 				<button class="btn-secondary" type="button" onclick={() => window.print()}>Imprimir este documento</button>
 				<a class="btn-secondary" href="{base}/devices/{loan.device_id}">Ver el equipo</a>
+				{#if loan.status === 'cerrada' && actor?.role === 'admin'}
+					<button class="btn-danger" type="button" onclick={() => dialogoBorrar?.showModal()}>Borrar esta cesión</button>
+				{/if}
 			</div>
 		{/if}
 	</div>
@@ -349,6 +382,47 @@
 			</div>
 		</div>
 	{/if}
+
+	{#if loan.status === 'cerrada' && actor?.role === 'admin'}
+		<dialog
+			bind:this={dialogoBorrar}
+			class="card m-auto w-full max-w-md p-6 backdrop:bg-slate-900/50"
+			aria-labelledby="borrar-titulo"
+			aria-describedby="borrar-texto"
+		>
+			<h2 class="text-lg font-bold text-slate-900" id="borrar-titulo">Borrar la cesión {loanNumber(loan.id)}</h2>
+			<div class="mt-2 space-y-2 text-slate-600" id="borrar-texto">
+				<p>Se borrará de este navegador todo lo que guarda esta cesión:</p>
+				<ul class="list-disc pl-5">
+					<li>el nombre de <strong>{loan.borrower_name}</strong>;</li>
+					<li>la firma o la foto del documento, de la entrega y de la devolución;</li>
+					<li>las fechas, las observaciones y el estado en que se devolvió;</li>
+					<li>los documentos de cesión y de devolución, que ya no se podrán imprimir.</li>
+				</ul>
+				<p>El equipo {loan.device_code} no cambia.</p>
+				<p class="font-medium text-slate-900">No se puede deshacer.</p>
+				<p>
+					Antes conviene <a class="text-brand-700 underline" href="{base}/settings">descargar una copia de seguridad</a>.
+					Las copias ya descargadas conservan esta cesión.
+				</p>
+			</div>
+			<div class="mt-6 flex justify-end gap-2">
+				<!-- svelte-ignore a11y_autofocus -->
+				<button class="btn-secondary" type="button" autofocus onclick={() => dialogoBorrar?.close()}>Cancelar</button>
+				<button class="btn-danger" type="button" disabled={busy} onclick={borrar}>Sí, borrar</button>
+			</div>
+		</dialog>
+	{/if}
+{:else if borrada}
+	<div class="card mx-auto max-w-3xl p-10 text-center">
+		<p class="font-medium text-slate-900" role="status" tabindex="-1" bind:this={avisoBorrada}>
+			La cesión {loanNumber(borrada.id)} se ha borrado.
+		</p>
+		<div class="mt-4 flex flex-wrap justify-center gap-2">
+			<a class="btn-secondary" href="{base}/cesion">Volver a Cesión</a>
+			<a class="btn-secondary" href="{base}/devices/{borrada.device_id}">Ver el equipo</a>
+		</div>
+	</div>
 {:else if loaded}
 	<p class="card p-10 text-center text-slate-600">
 		Cesión no encontrada. <a class="text-brand-700 hover:underline" href="{base}/cesion">Volver a Cesión</a>

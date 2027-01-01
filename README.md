@@ -49,7 +49,7 @@ La app no envía nada a ningún servidor.
 
 El riesgo está en el propio ordenador. El inventario guarda nombres, firmas y qué equipo tiene cada persona, y la copia lo lleva todo. Protege el ordenador con contraseña y no dejes la copia en una carpeta abierta.
 
-El centro es responsable de esos datos. El detalle de la edición para ordenador está en [Privacidad](PRIVACIDAD.md).
+El centro es responsable de esos datos. El detalle está en [Privacidad](PRIVACIDAD.md).
 
 ## ¿Qué necesitas?
 

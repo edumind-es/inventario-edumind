@@ -3,6 +3,12 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.1.0/). Las versiones
 se refieren a los paquetes publicados en GitHub Releases.
 
+## [Sin publicar] — privacidad de la edición web (2027-01-01)
+- `PRIVACIDAD.md` describe la edición web (`inventario.edumind.es`): qué guarda el
+  navegador, que el acceso no cifra los datos, qué llevan las copias y los documentos, qué
+  queda al borrar, con qué se comunica y qué registra el servidor web. Los apartados que ya
+  existían indican que son de la edición con servidor. No cambia la aplicación.
+
 ## [Sin publicar] — restaurar una copia sin sesión y descargas sin JavaScript (2026-12-30)
 - PWA: la pantalla de acceso ofrece «Restaurar una copia» para cuando se ha perdido la
   contraseña de administración (antes la restauración solo estaba en *Ajustes*, que exige

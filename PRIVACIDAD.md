@@ -170,9 +170,10 @@ los registros dependen de ese servidor.
 
 ## Web de descargas (edumind.es / GitHub)
 
-Página estática sin cookies ni analítica. Las descargas se sirven desde GitHub Releases
-(o desde edumind.es); el único enlace externo es la política de privacidad general de
-EDUmind: https://edumind.es/es/legal/privacidad
+Página estática sin cookies ni analítica. Las descargas enlazan a GitHub Releases. Los demás
+enlaces externos son el repositorio en GitHub, la política de privacidad general de EDUmind
+(https://edumind.es/es/legal/privacidad) y su política de IA (https://edumind.es/es/legal/ia).
+Al pulsar un enlace a GitHub se aplican las condiciones de ese servicio.
 
 ## Responsabilidad
 

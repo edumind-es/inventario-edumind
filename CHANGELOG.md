@@ -14,6 +14,7 @@ se refieren a los paquetes publicados en GitHub Releases.
   documento y con confirmación. Las cesiones en curso no se pueden borrar. *Cesión de equipos*
   muestra a administración la lista «Cesiones devueltas», también las de equipos eliminados.
   Ver DECISIONES.md, D18.
+- `PRIVACIDAD.md` enumera los enlaces externos de la web de descargas.
 
 ## [Sin publicar] — privacidad de la edición web (2027-01-01)
 - `PRIVACIDAD.md` describe la edición web (`inventario.edumind.es`): qué guarda el
